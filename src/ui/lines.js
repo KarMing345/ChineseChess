@@ -1,0 +1,143 @@
+// Uncle Wang's dialogue — park-chess banter (中文 + English subtitle).
+export const LINES = {
+  greet: [
+    ['年轻人，来一盘？输了别哭啊。', 'Young one, a game? No crying if you lose.'],
+    ['我在这公园下了四十年棋，没输过……几次。', '40 years in this park. Never lost… much.'],
+    ['红先黑后，你先走吧，让着你。', 'Red moves first. Go on, I\'ll let you.'],
+  ],
+  think: [
+    ['嗯……让我想想……', 'Hmm… let me think…'],
+    ['这步棋……有点意思。', 'This move… interesting.'],
+    ['别催！高手都是慢慢下的。', 'Don\'t rush me! Masters take their time.'],
+    ['（摸胡子）', '(strokes beard)'],
+  ],
+  playerCapture: [
+    ['哎呀！我的{p}！', 'Aiya! My {p}!'],
+    ['这……这是我故意让你的。', 'I… I let you have that on purpose.'],
+    ['年轻人不讲武德！', 'No martial ethics, young one!'],
+    ['好家伙，偷袭！', 'Sneak attack!'],
+  ],
+  playerBigCapture: [
+    ['我的车啊——！！', 'MY CHARIOT——!!'],
+    ['（茶都不香了）', '(even the tea tastes bitter now)'],
+  ],
+  uncleCapture: [
+    ['啪！吃你一个{p}！', 'SLAM! Your {p} is mine!'],
+    ['送上门的，不吃白不吃。', 'You served it on a plate.'],
+    ['嘿嘿，谢谢款待。', 'Hehe, thanks for the snack.'],
+    ['这叫“围魏救赵”，学着点。', 'Classic strategy. Take notes.'],
+  ],
+  uncleCheck: [
+    ['将军！！', 'CHECK!!'],
+    ['将军！看你往哪跑！', 'Check! Where will you run now?'],
+  ],
+  playerCheck: [
+    ['哎哟，将我的军？', 'Oh? Checking ME?'],
+    ['小场面，小场面。', 'No big deal, no big deal.'],
+  ],
+  undo: [
+    ['悔棋？大丈夫落子无悔！', 'Take-backs? A real gentleman never regrets a move!'],
+    ['行吧行吧，就这一次啊。', 'Fine, fine. Just this once.'],
+    ['又悔棋？我孙子都比你有骨气。', 'Again? My grandson has more backbone.'],
+  ],
+  undoBanned: [['棋圣面前，不许悔棋！', 'No take-backs against the Grandmaster!']],
+  hint: [
+    ['偷看棋谱？我看见了啊。', 'Peeking at the book? I saw that.'],
+    ['旁边那个大爷别乱指挥！', 'Hey, bystander, stop coaching!'],
+  ],
+  idle: [
+    ['快点啊，我孙子都放学了。', 'Hurry up, my grandson\'s school is out already.'],
+    ['你这是在下棋还是在冥想？', 'Are you playing or meditating?'],
+    ['茶都凉了……', 'My tea\'s gone cold…'],
+  ],
+  poke: [
+    ['别戳我，戳棋子！', 'Don\'t poke me, poke the pieces!'],
+    ['观棋不语真君子！', 'A true gentleman watches in silence!'],
+    ['我这肚子是福气。', 'This belly is pure good fortune.'],
+    ['再戳我就将你军。', 'Poke me again and I\'ll check you.'],
+  ],
+  tea: [
+    ['别碰我的茶！那是三十年的老茶杯！', 'Hands off my tea! 30-year-old jar!'],
+    ['（吸溜）好茶。', '(sluuurp) Good tea.'],
+  ],
+  touchBlack: [
+    ['那是我的棋子，你下红的。', 'Those are mine. You\'re Red.'],
+  ],
+  uncleWins: [
+    ['哈哈哈！回家多练练吧！', 'Hahaha! Go home and practise!'],
+    ['姜还是老的辣！', 'Old ginger is the spiciest!'],
+  ],
+  uncleLoses: [
+    ['不算不算！这把不算！', 'Doesn\'t count! This one doesn\'t count!'],
+    ['我……我刚才没戴眼镜！', 'I… I wasn\'t wearing my glasses!'],
+  ],
+  flip: [['掀桌！不玩了！', 'TABLE FLIP! I quit!']],
+  playerFlip: [['你……你竟然掀我的桌子？！', 'You… you flipped MY table?!']],
+  timeout: [['超时了！时间就是生命啊！', 'Time\'s up! Time is life!']],
+  draw: [['和棋，和气生财。', 'A draw. Harmony brings fortune.']],
+  slapped: [
+    ['哎哟！你敢打我？！', 'Ow! You dare slap me?!'],
+    ['打人不打脸啊！', 'Never hit the face!'],
+    ['这是象棋，不是拳击！', 'This is chess, not boxing!'],
+    ['我要告诉你妈！', 'I\'m telling your mom!'],
+    ['年轻人……你这是在玩火。', 'Young one… you\'re playing with fire.'],
+  ],
+  slappedAngry: [
+    ['再打一下试试？！', 'Try that ONE more time?!'],
+    ['我数到三！一！二！', 'I\'m counting to three! One! Two!'],
+    ['我的怒气已经满了！', 'My rage meter is FULL!'],
+  ],
+  retaliate: [
+    ['看我的如来神掌！', 'Behold, my Buddha Palm!'],
+    ['礼尚往来！', 'Courtesy demands reciprocity!'],
+    ['还手了啊！', 'Payback time!'],
+  ],
+  bonked: [['谁扔的？！', 'WHO THREW THAT?!'], ['哎呀我的头！', 'Ow, my head!'], ['这是暗器！犯规！', 'Hidden weapons! Foul!']],
+  glassesGone: [['我看不见了……这是车还是马？', 'I can\'t see… chariot or horse?'], ['眼镜！我的眼镜！', 'Glasses! My glasses!']],
+  glassesBack: [['（戴上眼镜）好了，继续。', '(puts glasses on) Right. Continue.'], ['备用眼镜，早有准备！', 'Spare glasses. Always prepared!']],
+  capGone: [['别看我头顶！', 'Don\'t look at my bald spot!'], ['我的帽子！五块钱买的！', 'My cap! Cost me five bucks!']],
+  stealPiece: [['放下！那是我的！', 'Put that down! It\'s mine!'], ['偷棋子？光天化日之下？', 'Stealing pieces? In broad daylight?']],
+  notYourTurn: [['还没轮到你！', 'It\'s not your turn!'], ['手别乱动！', 'Hands to yourself!']],
+  illegalDrag: [['犯规！不能这么走！', 'Foul! That\'s not a legal move!'], ['你这是什么走法？自创的？', 'What move is that? Invented it yourself?']],
+  teaKnocked: [['我的茶！！三十年的老茶杯！', 'My tea!! My 30-year-old jar!'], ['你赔我的龙井！', 'You owe me a Longjing!']],
+  teaServed: [['哟，还挺懂事。', 'Oh, how thoughtful.'], ['（吸溜）……刚才的事就算了。', '(sluuurp)… fine, all is forgiven.']],
+  thumbs: [['嘿嘿，算你识相。', 'Hehe, you know who\'s boss.'], ['那是，我四十年功力。', 'Of course. 40 years of skill.']],
+  pointAt: [['指什么指！', 'Stop pointing!'], ['没礼貌！', 'How rude!']],
+  wave: [['嗨什么嗨，下棋！', 'Don\'t "hi" me, play!'], ['拜拜？想认输了？', 'Bye-bye? Giving up already?']],
+  tickle: [['哈哈哈痒！别挠！', 'Hahaha that tickles! Stop!'], ['这是福气，摸一下收五块。', 'Lucky belly — five bucks a touch.']],
+  pigeonArrive: [['又是这只鸽子……', 'That pigeon again…'], ['嘘！去去去！', 'Shoo! Shoo!']],
+  pigeonPoop: [['这鸽子……也来将军？', 'Even the pigeon is checking me?'], ['我的棋盘！！', 'MY BOARD!!']],
+  pigeonShoo: [['好！打得好！', 'Good shot!'], ['这鸽子天天来蹭棋。', 'That pigeon freeloads every day.']],
+  rageFlip: [['我忍你很久了！！不下了！', 'I\'ve had ENOUGH!! Game over!']],
+  liPlayerCapture: [['好棋！', 'Nice move!'], ['吃得好！老王你不行啊。', 'Good capture! You\'re slipping, Wang.']],
+  liUncleCapture: [['老王这步厉害。', 'That\'s a strong one, Wang.'], ['哎呀，我早说了别走那步。', 'Told you not to play that.']],
+  liSlap: [['哈哈哈哈打得好！', 'HAHAHA good one!'], ['我什么都没看见……', 'I saw nothing…'], ['老王，这你能忍？', 'Wang, you gonna take that?']],
+  liMove: [['走马啊！走马！', 'The horse! Move the horse!'], ['当头炮！', 'Central cannon!'], ['飞象飞象！', 'Elephant! Elephant!'], ['我要是你，我就……算了。', 'If I were you I\'d… never mind.'], ['这步臭棋。', 'Stinky move.']],
+  liPigeon: [['鸽子也来观棋了。', 'The pigeon came to watch too.']],
+  liFlip: [['又掀桌了，这礼拜第三次了。', 'Table flip again. Third this week.']],
+  liSlapped: [['打我干嘛？我就看看！', 'Why hit me? I\'m just watching!'], ['观棋不语！我不语了还不行吗！', 'Silent spectator! I\'ll shut up, OK!']],
+  liPoke: [['别拉我，我就看看。', 'Don\'t tug me, I\'m just watching.']],
+  beardPull: [['哎哟哟！我的胡子！', 'OW OW! My BEARD!'], ['松手！养了二十年的！', 'Let go! Twenty years of growth!']],
+  cheekPinch: [['捏我脸干嘛！我又不是小孩！', 'Stop pinching! I\'m not a baby!'], ['哎呀，皮都松了，别捏了。', 'My skin is loose enough already!']],
+  propTaken: [['我的眼镜！还给我！', 'My glasses! Give them back!'], ['光天化日之下抢眼镜？', 'Robbing my glasses in broad daylight?']],
+  capTaken: [['帽子！别看我头顶！', 'My cap! Don\'t look at my head!']],
+  fanTaken: [['我的扇子！热死我了！', 'My fan! I\'m melting!']],
+  fanReturned: [['这才像话。', 'That\'s more like it.']],
+  fanned: [['哎~凉快凉快~', 'Ahh~ nice and cool~'], ['嗯，这孩子孝顺。', 'Hmm, what a filial child.']],
+  wearUncle: [['嗯？这帽子还挺合适。', 'Hmm? This hat suits me.'], ['（照镜子的表情）', '(admiring himself)']],
+  wearLi: [['哟，戴上眼镜看得真清楚！', 'Wow, I can see clearly now!'], ['我像不像大学教授？', 'Do I look like a professor?']],
+  wearPigeon: [['咕？', 'Coo?'], ['这鸽子比我还有学问了。', 'Now the pigeon looks smarter than me.']],
+  giveBack: [['还给我！那是我的！', 'Give it back! It\'s MINE!']],
+  liHatGone: [['我的帽子！', 'My hat!']],
+  kingSteal: [['将帅可偷不得！', 'You can\'t steal the General!']],
+  blindHuh: [['什么？谁动我棋子？我看不见啊！', 'What? Who touched my pieces? I can\'t see!']],
+  missingPiece: [['等等……我的{p}呢？！', 'Wait… where\'s my {p}?!'], ['怎么少了一个子？！刚才谁动了？', 'A piece is missing! Who did that?!']],
+  chickenHit: [['什么鬼东西！', 'What the heck is THAT?!'], ['惨叫鸡？你几岁了？', 'A rubber chicken? How old are you?']],
+  liSnitch: [['老王！他偷你棋子！', 'Wang! He\'s stealing your pieces!'], ['我可什么都没说啊……他在偷子。', 'I didn\'t say anything… but he\'s stealing.']],
+};
+
+export function pick(list, vars = {}) {
+  const [zh, en] = list[Math.floor(Math.random() * list.length)];
+  const fill = (s) => s.replace('{p}', vars.p || '').replace('{pe}', vars.pe || '');
+  return { zh: fill(zh), en: fill(en.replace('{p}', vars.pe || 'piece')) };
+}

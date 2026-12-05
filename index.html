@@ -1,0 +1,309 @@
+<!doctype html>
+<html lang="zh-CN">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#293D35" />
+  <title>楚河汉界 · Xiangqi 3D — Uncle Wang's Park Challenge</title>
+  <link rel="icon"
+    href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><circle cx='32' cy='32' r='29' fill='%23F4EFE4' stroke='%239E292B' stroke-width='4'/><text x='32' y='44' font-size='34' text-anchor='middle' fill='%239E292B' font-family='serif'>帅</text></svg>" />
+</head>
+
+<body class="lang-zh">
+  <a class="skip-link" href="#btn-play" data-i18n="menu.play">开始对局</a>
+  <div id="app" aria-hidden="true"></div>
+
+  <!-- ================= HUD (W13) ================= -->
+  <div id="hud" class="hidden" role="region" aria-label="HUD">
+    <header class="topbar">
+      <div class="tb-left">
+        <div class="lv-seal" aria-hidden="true"><span id="hud-level">1</span></div>
+        <div class="lv-text"><b id="hud-level-title">第 1 关</b><small id="hud-level-name"></small></div>
+        <div class="turn" id="hud-turn" aria-live="polite"><span class="chip red" aria-hidden="true"></span><span id="hud-turn-text"></span><small id="hud-ai"></small></div>
+      </div>
+      <div class="tb-right">
+        <div class="stat"><label data-i18n="hud.time">用时</label><b id="hud-time">00:00</b></div>
+        <div class="stat" id="hud-clock-wrap"><label data-i18n="hud.clock">步时</label><b id="hud-clock">—</b></div>
+        <div class="stat"><label data-i18n="hud.score">分数</label><b id="hud-score">0</b></div>
+        <div class="stat sm-hide"><label data-i18n="hud.best">最高</label><b id="hud-best">0</b></div>
+        <button class="ib" data-act="pause" data-i18n-label="hud.pause"><i data-icon="pause"></i></button>
+      </div>
+    </header>
+
+    <div id="check-banner" role="alert" class="hidden"><span class="spike" aria-hidden="true">✸</span><span id="check-text"></span></div>
+    <div id="hud-status" aria-live="polite"></div>
+
+    <aside class="side left" id="side-left" aria-label="Captures">
+      <h4 data-i18n="hud.capturedYou">你吃掉的</h4>
+      <div class="caps" id="caps-r"></div>
+      <h4 data-i18n="hud.capturedUncle">老王吃掉的</h4>
+      <div class="caps" id="caps-b"></div>
+      <h4 data-i18n="hud.situation">局势</h4>
+      <div class="sit"><div class="sit-bar"><i id="sit-fill"></i></div><span id="sit-text"></span></div>
+      <h4 data-i18n="hud.mood">老王心态</h4>
+      <div id="anger"><div class="bar"><i id="anger-fill"></i></div><b id="anger-label"></b></div>
+      <details class="legend">
+        <summary data-i18n="legend.title">棋盘标记</summary>
+        <ul>
+          <li data-i18n="legend.move"></li><li data-i18n="legend.capture"></li><li data-i18n="legend.last"></li><li data-i18n="legend.hint"></li><li data-i18n="legend.check"></li>
+        </ul>
+      </details>
+    </aside>
+    <aside class="side right" id="side-right" aria-label="Moves">
+      <h4 data-i18n="hud.moves">棋谱</h4>
+      <ol id="movelist"></ol>
+    </aside>
+
+    <nav class="bottombar" aria-label="Actions">
+      <div class="bb-group">
+        <button class="hb" data-act="undo" data-i18n-label="hud.undo" id="btn-undo"><i data-icon="undo"></i><span data-i18n="hud.undo">悔棋</span><kbd>U</kbd></button>
+        <button class="hb" data-act="hint" data-i18n-label="hud.hint"><i data-icon="hint"></i><span data-i18n="hud.hint">提示</span><kbd>H</kbd></button>
+        <button class="hb" data-act="view" data-i18n-label="hud.camera"><i data-icon="camera"></i><span data-i18n="hud.camera">视角</span><kbd>V</kbd></button>
+        <button class="hb" data-act="settings" data-i18n-label="hud.settings"><i data-icon="settings"></i><span data-i18n="hud.settings">设置</span></button>
+      </div>
+      <div class="bb-group secondary">
+        <button class="hb free" data-act="free" data-i18n-label="hud.free" id="btn-free"><i data-icon="hand"></i><span data-i18n="hud.free">自由手</span><kbd>F</kbd></button>
+        <button class="hb" data-act="slapface" data-i18n-label="hud.slap"><i data-icon="slap"></i><span data-i18n="hud.slap">打脸</span><kbd>K</kbd></button>
+        <button class="ib" data-act="music" id="btn-music" data-i18n-label="hud.music"><i data-icon="music"></i></button>
+        <button class="ib" data-act="voice" id="btn-voice" data-i18n-label="hud.voice"><i data-icon="voice"></i></button>
+      </div>
+      <div class="bb-group drawers">
+        <button class="ib" id="btn-drawer-left" aria-controls="side-left" aria-expanded="false" data-i18n-label="hud.drawerCaps"><i data-icon="pieces"></i></button>
+        <button class="ib" id="btn-drawer-right" aria-controls="side-right" aria-expanded="false" data-i18n-label="hud.drawerMoves"><i data-icon="list"></i></button>
+      </div>
+    </nav>
+
+    <div id="toast" role="status"></div>
+    <div id="bubble" aria-live="polite"><div class="zh"></div><div class="en"></div></div>
+    <div id="bubble-li" class="li"><div class="who">老李</div><div class="zh"></div><div class="en"></div></div>
+    <div id="freehint"></div>
+  </div>
+
+  <!-- tutorial coach panel (Uncle is the tutor) -->
+  <div id="tutorial" class="hidden" role="dialog" aria-modal="false" aria-labelledby="tut-title">
+    <div class="tut-step" id="tut-step"></div>
+    <h3 id="tut-title"></h3>
+    <p id="tut-text"></p>
+    <p class="tut-uncle" id="tut-uncle"></p>
+    <div class="tut-row">
+      <button class="btn ghost" id="tut-skip"></button>
+      <button class="btn primary" id="tut-next"></button>
+    </div>
+  </div>
+
+  <!-- ================= SCREENS (W14) ================= -->
+  <div id="screen-start" class="screen menu-screen">
+    <div class="menu">
+      <div class="brand">
+        <div class="seal big" aria-hidden="true">象棋</div>
+        <h1 data-i18n="menu.title">楚河汉界</h1>
+        <p class="sub" data-i18n="menu.subtitle">公园老王的挑战</p>
+        <p class="tag" data-i18n="menu.tag"></p>
+      </div>
+      <nav class="menu-list" aria-label="Main menu">
+        <button class="mi" id="btn-continue"><span data-i18n="menu.continue">继续对局</span><small id="continue-info"></small></button>
+        <button class="mi primary" id="btn-play"><span data-i18n="menu.play">开始对局</span><small id="play-info"></small></button>
+        <button class="mi" id="btn-levels"><span data-i18n="menu.levels">选择关卡</span></button>
+        <button class="mi" id="btn-tutorial"><span data-i18n="menu.tutorial">新手教学</span></button>
+        <button class="mi" id="btn-help"><span data-i18n="menu.help">玩法说明</span></button>
+        <button class="mi" id="btn-achievements"><span data-i18n="menu.achievements">成就</span></button>
+        <button class="mi" id="btn-settings"><span data-i18n="menu.settings">设置</span></button>
+        <button class="mi" id="btn-about"><span data-i18n="menu.about">关于此游戏</span></button>
+      </nav>
+      <p class="stats" id="menu-stats"></p>
+    </div>
+  </div>
+
+  <div id="screen-levels" class="screen hidden">
+    <div class="card wide">
+      <header class="card-h"><h1 data-i18n="levels.title">选择关卡</h1><button class="ib back" data-i18n-label="back"><i data-icon="close"></i></button></header>
+      <div class="level-cards" id="level-cards"></div>
+    </div>
+  </div>
+
+  <div id="screen-achievements" class="screen hidden">
+    <div class="card wide">
+      <header class="card-h"><h1 data-i18n="ach.title">成就</h1><button class="ib back" data-i18n-label="back"><i data-icon="close"></i></button></header>
+      <p class="muted" id="ach-count"></p>
+      <div class="ach-grid" id="ach-grid"></div>
+    </div>
+  </div>
+
+  <div id="screen-settings" class="screen hidden">
+    <div class="card">
+      <header class="card-h"><h1 data-i18n="set.title">设置</h1><button class="ib back" data-i18n-label="back"><i data-icon="close"></i></button></header>
+      <form id="settings-form" class="settings" onsubmit="return false">
+        <fieldset><legend data-i18n="set.audio">声音</legend>
+          <label class="rng"><span data-i18n="set.master">总音量</span><input type="range" min="0" max="1" step="0.05" name="master" /></label>
+          <label class="rng"><span data-i18n="set.music">音乐</span><input type="range" min="0" max="1" step="0.05" name="music" /></label>
+          <label class="rng"><span data-i18n="set.sfx">音效</span><input type="range" min="0" max="1" step="0.05" name="sfx" /></label>
+          <label class="rng"><span data-i18n="set.voice">语音音量</span><input type="range" min="0" max="1" step="0.05" name="voice" /></label>
+          <label class="tog"><input type="checkbox" name="voiceOn" /><span data-i18n="set.voiceOn"></span></label>
+        </fieldset>
+        <fieldset><legend data-i18n="set.camera">镜头</legend>
+          <label class="tog"><input type="checkbox" name="cameraFollow" /><span data-i18n="set.cameraFollow"></span></label>
+          <label class="tog"><input type="checkbox" name="cameraShake" /><span data-i18n="set.cameraShake"></span></label>
+        </fieldset>
+        <fieldset><legend data-i18n="set.motion">动画</legend>
+          <label class="sel"><span data-i18n="set.animSpeed">动画速度</span>
+            <select name="animSpeed"><option value="0.75">0.75×</option><option value="1">1×</option><option value="1.25">1.25×</option><option value="1.5">1.5×</option></select></label>
+          <label class="tog"><input type="checkbox" name="reducedMotion" /><span data-i18n="set.reducedMotion"></span></label>
+        </fieldset>
+        <fieldset><legend data-i18n="set.display">显示</legend>
+          <label class="sel"><span data-i18n="set.lang">语言</span><select name="lang"><option value="zh">中文</option><option value="en">English</option></select></label>
+          <label class="sel"><span data-i18n="set.quality">画质</span><select name="quality"><option value="high" data-i18n="set.qHigh"></option><option value="fast" data-i18n="set.qFast"></option></select></label>
+          <label class="tog"><input type="checkbox" name="readability" /><span data-i18n="set.readability"></span></label>
+        </fieldset>
+        <fieldset><legend data-i18n="set.data">数据</legend>
+          <button type="button" class="btn danger" id="btn-reset" data-i18n="set.reset"></button>
+        </fieldset>
+      </form>
+    </div>
+  </div>
+
+  <div id="screen-about" class="screen hidden">
+    <div class="card scroll prose">
+      <header class="card-h"><h1 data-i18n="menu.about">关于此游戏</h1><button class="ib back" data-i18n-label="back"><i data-icon="close"></i></button></header>
+      <div data-lang="zh">
+        <h3>起源</h3>
+        <p><b>象棋</b>是世界上下的人最多的棋类之一。一千多年前的中文文献里就有"象棋"的记载，现代形制——9×10 的棋盘、楚河、九宫——在<b>宋代（960–1279）</b>基本定型。中间的"<b>楚河 汉界</b>"典出<b>楚汉相争（公元前 206–202 年）</b>：西楚项羽与汉王刘邦对峙，刘邦最终建立汉朝。</p>
+        <p>象棋随华人社群传遍东南亚。在<b>马来西亚和新加坡</b>，人们在咖啡店、会馆、学校和组屋楼下下棋；在中国的公园里，大爷们端着茶杯围着石桌，啪啪地拍棋子，也大声地无视"观棋不语真君子"。这个游戏就是向这一幕致敬。</p>
+        <h3>传统玩法</h3>
+        <ul>
+          <li>红黑双方各 16 枚圆形木棋子，棋子走在<b>交叉点</b>上，不在格子里。红方先走。</li>
+          <li><b>帅/将</b>：直走一步，不能出九宫；双方将帅不能在同一条直线上直接照面（"对脸"）。</li>
+          <li><b>仕/士</b>：九宫内斜走一步。<b>相/象</b>：斜走两步（"田"字），不能过河，田字中心有子则不能走（"塞象眼"）。</li>
+          <li><b>傌/马</b>：先直一步再斜一步（"日"字），紧挨着的点有子就走不了（"蹩马腿"）。<b>俥/车</b>：直线任意距离。</li>
+          <li><b>炮/砲</b>：走法同车，但吃子必须隔着恰好一个棋子（"炮架"）。</li>
+          <li><b>兵/卒</b>：只能向前一步；过河后可以横走，永远不能后退。</li>
+          <li>将死对方的将（帅）即获胜。和国际象棋不同，<b>无子可走（困毙）也算输</b>。</li>
+        </ul>
+        <h3>本作如何还原与改编</h3>
+        <ul>
+          <li><b>还原：</b>全部标准走法规则——九宫、楚河、塞象眼、蹩马腿、炮架、将帅不照面、将死和困毙判负；棋谱使用传统中文记谱（如"炮二平五"）。</li>
+          <li><b>简化：</b>职业比赛中关于长将、长捉的复杂规则，简化为"同一局面出现三次 = 和棋"和"双方 60 回合无吃子 = 和棋"。</li>
+          <li><b>改编：</b>你始终执红，对手是 AI"老王"；共 5 关，难度递增，从第 3 关开始有每步限时，像棋社里用棋钟。</li>
+          <li><b>娱乐：</b>拍棋子会让周围的棋子跳起来，被吃的棋子会被弹进收纳盘，茶杯会被震得乱晃，还有传说中的掀桌。</li>
+        </ul>
+        <h3>素材来源</h3>
+        <ul class="credits">
+          <li><b>3D 模型</b>：全部由作者用 Three.js 基本几何体和程序化网格制作（棋盘、棋子、桌子、老王、手臂、灯笼、树木）。</li>
+          <li><b>贴图</b>：全部用 Canvas 2D 在代码中生成（木纹、棋盘线、棋子字面、石砖、天空、灯笼、布料、老头衫）。</li>
+          <li><b>音效与音乐</b>：全部用 Web Audio API 实时合成，不使用任何音频文件。</li>
+          <li><b>语音</b>：老王的台词由浏览器自带的 SpeechSynthesis 朗读（如果设备支持）；字幕始终显示。</li>
+          <li><b>字体</b>：使用你系统自带的中文字体（楷体 / 宋体 / Noto Serif SC）。</li>
+          <li><b>程序库</b>：<a href="https://threejs.org" target="_blank" rel="noopener">Three.js r170</a>（MIT）、<a href="https://vitejs.dev" target="_blank" rel="noopener">Vite</a>（MIT）。</li>
+        </ul>
+      </div>
+      <div data-lang="en">
+        <h3>Origin</h3>
+        <p><b>Xiangqi</b> (Chinese chess) is one of the most widely played board games in the world. Games called “xiangqi” appear in Chinese writing over a thousand years old, and the modern form — the 9×10 board, the river and the palaces — was settled during the <b>Song dynasty (960–1279)</b>. The river is labelled <b>楚河 汉界</b> (“Chu River, Han Border”), after the <b>Chu–Han Contention (206–202 BC)</b> between Xiang Yu of Chu and Liu Bang of Han, whose victory founded the Han dynasty.</p>
+        <p>Xiangqi travelled with Chinese communities across Southeast Asia. In <b>Malaysia and Singapore</b> it is played in kopitiams, clan associations, schools and void decks; in China’s parks, uncles gather round stone tables, tea jar in hand, loudly slamming pieces and loudly ignoring the rule “a true gentleman watches in silence” (观棋不语真君子). This game is a tribute to that scene.</p>
+        <h3>How it is traditionally played</h3>
+        <ul>
+          <li>Red and Black each have 16 round wooden pieces, placed on the <b>intersections</b>, not inside squares. Red moves first.</li>
+          <li><b>General</b>: one step orthogonally, inside the 3×3 palace. The two generals may never face each other on an open file (“flying general”).</li>
+          <li><b>Advisor</b>: one step diagonally inside the palace. <b>Elephant</b>: exactly two steps diagonally, cannot cross the river, blocked if the middle point is occupied (“elephant eye”).</li>
+          <li><b>Horse</b>: one step straight then one diagonally; blocked (“hobbled”) if the adjacent point is occupied. <b>Chariot</b>: any distance straight.</li>
+          <li><b>Cannon</b>: moves like a chariot but captures only by jumping over exactly one piece (the “screen”).</li>
+          <li><b>Soldier</b>: one step forward; after crossing the river it may also step sideways. Never backwards.</li>
+          <li>Checkmate the enemy general to win. Unlike Western chess, a player with <b>no legal move loses</b> (stalemate).</li>
+        </ul>
+        <h3>How this version follows and adapts the rules</h3>
+        <ul>
+          <li><b>Faithful:</b> all standard movement rules — palace, river, elephant eye, hobbled horse, cannon screens, flying general, checkmate and stalemate = loss. Moves are recorded in traditional Chinese notation (e.g. 炮二平五).</li>
+          <li><b>Simplified:</b> the professional rules on perpetual check and chase become: threefold repetition = draw; 60 moves each without a capture = draw.</li>
+          <li><b>Adapted:</b> you always play Red against the AI “Uncle Wang”; five levels of rising difficulty, with a per-move clock from level 3, like club play.</li>
+          <li><b>Just for fun:</b> slams that make the pieces jump, captured pieces flicked into the tray, a rattling tea jar, and the legendary table flip.</li>
+        </ul>
+        <h3>Credits</h3>
+        <ul class="credits">
+          <li><b>3D models</b> — all built by the author from Three.js primitives and procedural meshes (board, pieces, table, Uncle Wang, arms, lanterns, trees).</li>
+          <li><b>Textures</b> — all generated in code with the Canvas 2D API (wood grain, board lines, piece faces, stone tiles, sky, lanterns, fabric, the singlet).</li>
+          <li><b>Sound effects &amp; music</b> — all synthesised at runtime with the Web Audio API (no audio files).</li>
+          <li><b>Voice</b> — Uncle Wang’s lines are read by the browser’s built-in SpeechSynthesis (if available); subtitles are always shown.</li>
+          <li><b>Fonts</b> — your system’s Chinese fonts (KaiTi / Songti / Noto Serif SC).</li>
+          <li><b>Libraries</b> — <a href="https://threejs.org" target="_blank" rel="noopener">Three.js r170</a> (MIT), <a href="https://vitejs.dev" target="_blank" rel="noopener">Vite</a> (MIT).</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <div id="screen-help" class="screen hidden">
+    <div class="card scroll prose">
+      <header class="card-h"><h1 data-i18n="menu.help">玩法说明</h1><button class="ib back" data-i18n-label="back"><i data-icon="close"></i></button></header>
+      <div data-lang="zh">
+        <table class="keys-table">
+          <tr><td>左键点击</td><td>先选一枚红子，再点落点。圆点 = 可走，准星 = 可吃。</td></tr>
+          <tr><td>拖动 / 滚轮</td><td>旋转 / 缩放镜头（拖动不会误移棋子）</td></tr>
+          <tr><td>方向键 + Enter / 空格</td><td>键盘光标选子、落子</td></tr>
+          <tr><td>Q E · Z X · V · C</td><td>旋转 · 缩放 · 切换视角 · 镜头跟随开关</td></tr>
+          <tr><td>U · H</td><td>悔棋（−20 分）· 提示（−30 分）</td></tr>
+          <tr><td>P / Esc · M · R · T</td><td>暂停 · 音乐 · 重新开始 · 掀桌（会先确认）</td></tr>
+          <tr><td>右键 / K</td><td>拍一下光标下的东西 / 拍老王的脸</td></tr>
+          <tr><td>F 自由手</td><td>你的手跟着鼠标走：按住左键抓起棋子、茶杯、眼镜、帽子、扇子……拖到合法位置就落子，甩出去就是扔。滚轮调高低。你的手够不着时会像橡皮一样伸长。</td></tr>
+          <tr><td>1 2 3 4</td><td>手势：竖拇指（老王消气）· 指指点点 · 拍桌子 · 挥手</td></tr>
+        </table>
+        <h3>计分</h3>
+        <p>吃子得到棋子价值的十分之一（车 +90，炮 +45，马 +40，仕/相 +20，兵 +10），被吃扣一半。获胜 +500 × 关卡数 + 时间奖励。提示 −30，悔棋 −20，只在结算时扣一次。</p>
+        <h3>老王的心态</h3>
+        <p>打脸、扔东西砸他、偷他的棋子、打翻他的茶，都会让他心态变差；竖大拇指、挠肚子、把茶稳稳放回他面前能让他平复。心态崩到底他会反手打你，崩溃三次他就掀桌，判你负。</p>
+      </div>
+      <div data-lang="en">
+        <table class="keys-table">
+          <tr><td>Left click</td><td>Select a red piece, then a target. Dot = move, crosshair = capture.</td></tr>
+          <tr><td>Drag / wheel</td><td>Orbit / zoom the camera (dragging never moves a piece)</td></tr>
+          <tr><td>Arrows + Enter / Space</td><td>Keyboard cursor: select and place</td></tr>
+          <tr><td>Q E · Z X · V · C</td><td>Rotate · zoom · change view · toggle follow camera</td></tr>
+          <tr><td>U · H</td><td>Undo (−20) · Hint (−30)</td></tr>
+          <tr><td>P / Esc · M · R · T</td><td>Pause · music · restart · flip the table (asks first)</td></tr>
+          <tr><td>Right click / K</td><td>Slap whatever is under the cursor / slap Uncle's face</td></tr>
+          <tr><td>F free hand</td><td>Your hand follows the mouse: hold left to grab pieces, the tea jar, glasses, cap, fan… drop a piece on a legal point to move, or fling things. Wheel = hand height. Your arm stretches like rubber when it can't reach.</td></tr>
+          <tr><td>1 2 3 4</td><td>Gestures: thumbs-up (calms Uncle) · point · table thump · wave</td></tr>
+        </table>
+        <h3>Scoring</h3>
+        <p>A capture earns a tenth of the piece's value (chariot +90, cannon +45, horse +40, advisor/elephant +20, soldier +10); losing a piece costs half that. A win adds 500 × level plus a time bonus. Hints −30 and undos −20, counted once at the end.</p>
+        <h3>Uncle's composure</h3>
+        <p>Slaps, things thrown at him, stolen pieces and spilled tea wear down his composure; thumbs-up, tickles and serving his tea restore it. At rock bottom he slaps you back; three meltdowns and he flips the table — you lose.</p>
+      </div>
+    </div>
+  </div>
+
+  <div id="screen-pause" class="screen hidden">
+    <div class="card small" role="dialog" aria-modal="true" aria-labelledby="pause-t">
+      <h1 id="pause-t" data-i18n="pause.title">暂停</h1>
+      <div class="col">
+        <button class="btn primary" id="btn-resume" data-i18n="pause.resume">继续</button>
+        <button class="btn" id="btn-restart" data-i18n="pause.restart">重新开始</button>
+        <button class="btn" id="btn-settings2" data-i18n="menu.settings">设置</button>
+        <button class="btn" id="btn-help2" data-i18n="menu.help">玩法说明</button>
+        <button class="btn" id="btn-menu" data-i18n="pause.menu">返回主菜单</button>
+        <button class="btn danger" id="btn-flip-pause" data-i18n="pause.flip">掀桌认输</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="screen-over" class="screen hidden">
+    <div class="card small result-card" role="dialog" aria-modal="true" aria-labelledby="over-title">
+      <div class="result-seal" id="over-title">胜</div>
+      <h2 id="over-sub"></h2>
+      <div id="over-cert" class="cert hidden"></div>
+      <div id="over-detail"></div>
+      <div class="col">
+        <button class="btn primary" id="btn-next" data-i18n="over.next">下一关</button>
+        <button class="btn" id="btn-retry" data-i18n="over.retry">再来一盘</button>
+        <button class="btn danger" id="btn-flip" data-i18n="over.flip">不服！掀桌</button>
+        <button class="btn" id="btn-menu2" data-i18n="over.menu">主菜单</button>
+      </div>
+    </div>
+  </div>
+
+  <button id="btn-skip" class="hidden" data-i18n="skip">跳过 ▸</button>
+  <div id="flash"></div>
+  <div id="ach-pop" role="status"><div class="ic-wrap"><i data-icon="trophy"></i></div><div><small data-i18n="ach.unlocked">成就解锁</small><b></b><span></span></div></div>
+  <div id="loading" data-i18n="loading">加载中…</div>
+  <script type="module" src="/src/main.js"></script>
+</body>
+
+</html>

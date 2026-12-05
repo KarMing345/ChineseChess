@@ -1,0 +1,38 @@
+// 成就 — achievements, saved in localStorage.
+// [中文名, English name, 中文说明, English description, 'hidden'?]
+export const ACHIEVEMENTS = {
+  // ---- playing well
+  win: ['初出茅庐', 'Fresh Out of the Hut', '第一次赢老王', 'Beat Uncle Wang for the first time'],
+  parkGod: ['公园战神', 'God of the Park', '五关全部通关', 'Clear all five levels'],
+  master: ['人类最后的希望', "Humanity's Last Hope", '击败第 5 关棋圣老王', 'Defeat the level-5 Grandmaster Uncle'],
+  nightmare: ['老王的噩梦', "Uncle's Nightmare", '第 5 关不用提示、不悔棋取胜', 'Win level 5 with no hints and no undos'],
+  noUndo: ['落子无悔', 'No Take-Backs', '不悔棋赢一盘', 'Win a match without a single undo'],
+  chariots: ['年轻人不讲武德', 'No Martial Ethics', '一盘棋吃掉老王两个车', "Capture both of Uncle's chariots in one match"],
+  silent: ['观棋不语', 'Silent Spectator', '不打不扔不捣乱，安安静静赢一盘', 'Win without slapping, throwing or poking anything'],
+  grandson: ['我孙子都放学了', 'My Grandson Is Home From School', '一盘棋下了 100 步以上', 'Play a match longer than 100 moves'],
+  practice: ['菜就多练', 'Practice Makes Perfect', '连输三盘', 'Lose three matches in a row'],
+  student: ['偷师学艺', 'Learning the Tricks', '完成新手教学', 'Finish the tutorial'],
+  // ---- comedy
+  firstSlap: ['第一巴掌', 'First Slap', '打了老王一巴掌', 'Slap Uncle Wang'],
+  glasses: ['眼镜杀手', 'Four-Eyes No More', '把老王的眼镜打飞', "Knock Uncle's glasses off"],
+  bald: ['秃然发现', 'Shiny Discovery', '把老王的帽子打飞', "Knock Uncle's cap off"],
+  rubber: ['橡皮手', 'Rubber Arm', '把手臂拉长到 2.5 倍', 'Stretch your arm to 2.5×'],
+  bonk: ['神投手', 'Sharpshooter', '扔东西砸中老王的头', "Hit Uncle's head with a throw"],
+  physics: ['物理学大师', 'Master of Physics', '扔出去的东西弹了三次才停', 'Throw something that bounces three times'],
+  pigeon: ['赶鸽人', 'Pigeon Patrol', '把鸽子赶走', 'Shoo the pigeon away'],
+  poop: ['鸽子的礼物', 'A Gift From Above', '让鸽子在棋盘上留下"礼物"', 'Let the pigeon leave a "gift" on the board'],
+  tea: ['敬茶', 'Tea Ceremony', '把茶杯送回老王面前，让他消气', 'Serve the tea back to calm him down'],
+  teaSpill: ['茶杯杀手', 'Tea Killer', '把老王的茶打翻', "Spill Uncle's tea"],
+  tickle: ['挠痒痒', 'Tickle Monster', '挠老王的肚子', "Tickle Uncle's belly"],
+  rage: ['惹毛老王', 'Rage Bait', '把老王的心态打崩', "Drive Uncle's composure to zero"],
+  payback: ['礼尚往来', 'Payback', '被老王反手一巴掌', 'Get slapped back by Uncle'],
+  handMove: ['亲手落子', 'Hands-On', '用自由手亲手拖动棋子落子', 'Move a piece by dragging it with the free hand'],
+  flip: ['掀桌', '(╯°□°)╯︵ ┻━┻', '见证一次掀桌', 'Witness a table flip'],
+  fashion: ['时尚达人', 'Fashion Police', '把眼镜或帽子戴到别人（或鸽子）头上', 'Put the glasses or cap on someone else (or the pigeon)'],
+  thief: ['顺手牵羊', 'Sleight of Hand', '第一次尝试偷老王的棋子', "Try to steal one of Uncle's pieces"],
+  wanted: ['公园通缉犯', 'Most Wanted in the Park', '偷棋被抓 5 次', 'Get caught stealing 5 times', 'hidden'],
+  beard: ['拔胡子', 'Beard Puller', '扯老王的胡子', "Pull Uncle's beard"],
+  chicken: ['惨叫鸡', 'Scream Machine', '捏响惨叫鸡', 'Squeeze the rubber chicken'],
+  fan: ['孝顺', 'Personal Fan', '拿老王的扇子给他扇风', 'Fan Uncle with his own fan'],
+  pigeonHold: ['鸽子捕手', 'Pigeon Wrangler', '徒手抓住鸽子', 'Catch the pigeon with your bare hand'],
+};

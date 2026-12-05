@@ -1,0 +1,19 @@
+{
+  "name": "finalproject-xiangqi3d",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "\u695a\u6cb3\u6c49\u754c Xiangqi 3D \u2014 Chinese chess vs. Uncle Wang, built with Three.js r170 and Vite",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "test": "node tests/rules.test.js && node tests/special.test.js && node tests/ai.test.js && node tests/logic.test.js && node tests/aiclient.test.js && node tests/anim.test.js && node tests/ui.test.js && node tests/comedy.test.js"
+  },
+  "dependencies": {
+    "three": "^0.170.0"
+  },
+  "devDependencies": {
+    "vite": "^5.4.0"
+  }
+}
