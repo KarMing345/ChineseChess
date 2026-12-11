@@ -142,6 +142,17 @@ body.free canvas { cursor: none !important; }
 .mi.primary { color: var(--cinnabar); font-size: 24px; }
 .mi:disabled { opacity: .35; cursor: not-allowed; }
 .stats { color: var(--muted); font-size: 13px; margin: 0; }
+.menu-screen { align-items: safe center; overflow-y: auto; }
+
+.lan-card p { line-height: 1.5; }
+#lan-join-form { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px; }
+#lan-code { width: 8em; min-height: 44px; padding: 6px 8px; border: 1px solid var(--line); border-radius: var(--r); background: #fff; text-transform: uppercase; }
+#lan-room-code { display: block; font: bold 30px var(--sans); letter-spacing: .18em; color: var(--cinnabar); }
+#lan-addresses { overflow-wrap: anywhere; user-select: all; }
+#hud.lan #anger, #hud.lan .side.left h4:has(+ #anger), #hud.lan .stat:has(#hud-score),
+#hud.lan .stat:has(#hud-best), #hud.lan [data-act="hint"], #hud.lan [data-act="undo"],
+#hud.lan [data-act="free"], #hud.lan [data-act="slapface"], #hud.lan #bubble, #hud.lan #bubble-li { display: none; }
+#hud.lan .lv-text small, #hud.lan .turn small { display: block; }
 
 .card { background: var(--paper); border-radius: 16px; padding: 22px 26px; max-width: 640px; width: 100%; box-shadow: var(--shadow); max-height: calc(100vh - 32px); overflow: auto; }
 .card.small { max-width: 420px; text-align: center; }

@@ -16,6 +16,21 @@ npm run build      # production build → dist/
 npx vite preview   # serve dist/ — the AI runs in a module Web Worker, so use a server, not file://
 ```
 
+## Local multiplayer
+
+1. On the host computer, double-click **Play ChineseChess LAN.cmd** on Windows,
+   or run `npm ci` once and then `npm run lan`. Keep the server window open.
+2. Open **Local multiplayer** and create a room to play Red. Share the room
+   code and the host's **Network** address (for example, `http://192.168.1.10:4173/`).
+3. On the other device, connect to the same Wi-Fi, open that address, and join
+   with the room code to play Black. Red moves first.
+
+The host validates moves and serves the move history and result to both clients
+through the room API. Local multiplayer uses untimed matches and room progress
+is held in memory while the host is running. The single-player AI mode and its
+saved progress are available from the main menu. A static-only copy of `dist/`
+can play single-player, while LAN rooms require the running server.
+
 Development only: `?debugLevel=N` opens level N directly and does not change your unlock progress; `window.__game` is available in the console. Neither exists in the production build.
 
 ## Features

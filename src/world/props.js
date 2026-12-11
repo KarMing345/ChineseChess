@@ -204,8 +204,7 @@ export class Pigeon {
 export class Bystander {
   constructor(scene) {
     this.root = new THREE.Group();
-    this.root.position.set(-9.2, TABLE.floorY, -11.5);
-    this.root.rotation.y = 0.55;
+    this.setSeat(false);
     scene.add(this.root);
     const skin = new THREE.MeshStandardMaterial({ color: 0xd39b74, roughness: 0.5, normalMap: skinNormal(false), normalScale: new THREE.Vector2(0.3, 0.3) });
     const suit = new THREE.MeshStandardMaterial({ map: fabricTexture('#3e5c76', 12), normalMap: weaveNormal(12, [5, 5]), roughness: 0.85 });
@@ -279,6 +278,12 @@ export class Bystander {
     this.lookTarget = new THREE.Vector3();
     this.parts = [];
     this.root.traverse((m) => { if (m.isMesh && !m.isInstancedMesh) this.parts.push(m); });
+  }
+
+  setSeat(opposite) {
+    const direction = opposite ? -1 : 1;
+    this.root.position.set(-9.2 * direction, TABLE.floorY, -11.5 * direction);
+    this.root.rotation.y = 0.55 + (opposite ? Math.PI : 0);
   }
 
   headWorld(out = new THREE.Vector3()) { return this.head.getWorldPosition(out); }

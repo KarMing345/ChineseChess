@@ -104,6 +104,7 @@
       <nav class="menu-list" aria-label="Main menu">
         <button class="mi" id="btn-continue"><span data-i18n="menu.continue">继续对局</span><small id="continue-info"></small></button>
         <button class="mi primary" id="btn-play"><span data-i18n="menu.play">开始对局</span><small id="play-info"></small></button>
+        <button class="mi" id="btn-lan" data-i18n="lan.title">本地联机</button>
         <button class="mi" id="btn-levels"><span data-i18n="menu.levels">选择关卡</span></button>
         <button class="mi" id="btn-tutorial"><span data-i18n="menu.tutorial">新手教学</span></button>
         <button class="mi" id="btn-help"><span data-i18n="menu.help">玩法说明</span></button>
@@ -112,6 +113,27 @@
         <button class="mi" id="btn-about"><span data-i18n="menu.about">关于此游戏</span></button>
       </nav>
       <p class="stats" id="menu-stats"></p>
+    </div>
+  </div>
+
+  <div id="screen-lan" class="screen hidden">
+    <div class="card small lan-card">
+      <header class="card-h"><h1 data-i18n="lan.title">本地联机</h1><button class="ib back" data-i18n-label="back"><i data-icon="close"></i></button></header>
+      <p data-i18n="lan.instructions"></p>
+      <div id="lan-entry" class="col">
+        <button class="btn primary" id="lan-create" data-i18n="lan.create"></button>
+        <form id="lan-join-form">
+          <label for="lan-code" data-i18n="lan.code"></label>
+          <input id="lan-code" name="code" maxlength="6" minlength="6" pattern="[A-Za-z0-9]{6}" autocomplete="off" autocapitalize="characters" spellcheck="false" required />
+          <button class="btn" id="lan-join" data-i18n="lan.join"></button>
+        </form>
+      </div>
+      <div id="lan-wait" class="hidden">
+        <p id="lan-invite"></p>
+        <strong id="lan-room-code"></strong>
+        <p id="lan-addresses"></p>
+      </div>
+      <p id="lan-status" aria-live="polite"></p>
     </div>
   </div>
 
@@ -300,6 +322,14 @@
   </div>
 
   <button id="btn-skip" class="hidden" data-i18n="skip">跳过 ▸</button>
+  <div id="screen-lan-result" class="screen hidden">
+    <div class="card small" role="dialog" aria-modal="true" aria-labelledby="lan-result-title">
+      <h1 id="lan-result-title"></h1>
+      <p id="lan-result-reason"></p>
+      <p id="lan-result-detail"></p>
+      <button class="btn primary" id="lan-result-back" data-i18n="over.menu"></button>
+    </div>
+  </div>
   <div id="flash"></div>
   <div id="ach-pop" role="status"><div class="ic-wrap"><i data-icon="trophy"></i></div><div><small data-i18n="ach.unlocked">成就解锁</small><b></b><span></span></div></div>
   <div id="loading" data-i18n="loading">加载中…</div>

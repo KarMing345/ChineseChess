@@ -26,6 +26,7 @@ export class PieceSet {
     this.bodyMat = new THREE.MeshPhysicalMaterial({ ...wood, roughness: 0.4, clearcoat: 0.6, clearcoatRoughness: 0.2 });
     this.faceMats = new Map();
     this.hopping = new Set();
+    this.faceAngle = 0;
   }
 
   faceMat(char, side) {
@@ -42,6 +43,7 @@ export class PieceSet {
     body.castShadow = body.receiveShadow = true;
     const face = new THREE.Mesh(this.faceGeo, this.faceMat(NAMES[p.s][p.t], p.s));
     face.rotation.x = -Math.PI / 2; // canvas "up" faces away from the player → readable
+    face.rotation.z = this.faceAngle;
     face.position.y = PIECE_HH + 0.001;
     face.receiveShadow = true;
     g.add(body, face);
@@ -53,6 +55,11 @@ export class PieceSet {
   }
 
   get(id) { return this.meshes.get(id); }
+
+  setFacingBlack(black) {
+    this.faceAngle = black ? Math.PI : 0;
+    for (const mesh of this.meshes.values()) mesh.children[1].rotation.z = this.faceAngle;
+  }
 
   restPosition(x, y, out = new THREE.Vector3()) {
     cellToWorld(x, y, out);

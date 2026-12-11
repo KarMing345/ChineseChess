@@ -8,7 +8,8 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "test": "node tests/rules.test.js && node tests/special.test.js && node tests/ai.test.js && node tests/logic.test.js && node tests/aiclient.test.js && node tests/anim.test.js && node tests/ui.test.js && node tests/comedy.test.js"
+    "lan": "vite build && vite preview --host 0.0.0.0 --port 4173 --strictPort --open",
+    "test": "node tests/rules.test.js && node tests/special.test.js && node tests/ai.test.js && node tests/logic.test.js && node tests/aiclient.test.js && node tests/anim.test.js && node tests/ui.test.js && node tests/comedy.test.js && node tests/lan.test.js"
   },
   "dependencies": {
     "three": "^0.170.0"

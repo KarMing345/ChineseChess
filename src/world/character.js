@@ -285,6 +285,11 @@ export class Uncle {
 
   headWorld(out = new THREE.Vector3()) { return this.head.getWorldPosition(out); }
 
+  setVisible(visible) {
+    this.root.visible = this.arm.group.visible = this.tea.visible = visible;
+    for (const { shoe, shin } of this.legs) shoe.visible = shin.visible = visible;
+  }
+
   /** Box3 around the head — used for slap / thrown-object hit tests (W10). */
   headBox(out = new THREE.Box3()) {
     const c = this.headWorld(new THREE.Vector3());
@@ -486,23 +491,23 @@ export class Uncle {
   }
 }
 
-/** The player's own right arm, reaching in from the bottom of the screen. */
-export function createPlayerArm(scene) {
-  const skin = new THREE.MeshStandardMaterial({ color: 0xe6b08c, roughness: 0.5, normalMap: skinNormal(false), normalScale: new THREE.Vector2(0.3, 0.3) });
-  const sleeve = new THREE.MeshStandardMaterial({ map: fabricTexture('#2f6db3', 4), normalMap: weaveNormal(4, [4, 8]), roughness: 0.85 });
+/** Blue-sleeved right arm. The other seat is rotated 180° around the board. */
+export function createPlayerArm(scene, seat = 1, materials) {
+  const skin = materials?.skinMat || new THREE.MeshStandardMaterial({ color: 0xe6b08c, roughness: 0.5, normalMap: skinNormal(false), normalScale: new THREE.Vector2(0.3, 0.3) });
+  const sleeve = materials?.sleeveMat || new THREE.MeshStandardMaterial({ map: fabricTexture('#2f6db3', 4), normalMap: weaveNormal(4, [4, 8]), roughness: 0.85 });
   return new HumanArm(scene, {
     kind: 'player',
     skinMat: skin,
     sleeveMat: sleeve,
     sleeveFore: true,
-    nailMat: new THREE.MeshStandardMaterial({ color: 0xf6d2c4, roughness: 0.3 }),
-    hip: new THREE.Vector3(0, -1.2, 13.6),
-    shoulderOffset: new THREE.Vector3(3.3, 5.7, 0),
-    facing: -1,
-    pole: new THREE.Vector3(1, -0.9, 0.3),
+    nailMat: materials?.nailMat || new THREE.MeshStandardMaterial({ color: 0xf6d2c4, roughness: 0.3 }),
+    hip: new THREE.Vector3(0, -1.2, 13.6 * seat),
+    shoulderOffset: new THREE.Vector3(3.3 * seat, 5.7, 0),
+    facing: -seat,
+    pole: new THREE.Vector3(seat, -0.9, 0.3 * seat),
     upperLen: 4.3,
     foreLen: 4.0,
-    restPinch: new THREE.Vector3(3.8, 1.2, 6.2),
+    restPinch: new THREE.Vector3(3.8 * seat, 1.2, 6.2 * seat),
     maxPitch: 0.8,
     maxSlide: 4.5,
     risePerSlide: 0.3,

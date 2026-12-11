@@ -49,12 +49,14 @@ const board = new Board(scene, physics);
 const pieces = new PieceSet(scene);
 const uncle = new Uncle(scene);
 const playerArm = createPlayerArm(scene);
+const blackPlayerArm = createPlayerArm(scene, -1, playerArm.o);
+blackPlayerArm.group.visible = false;
 const fx = new FX(scene, camera);
 const pigeon = new Pigeon(scene);
 const li = new Bystander(scene);
 const chicken = new RubberChicken(scene);
 
-const game = new Game({ scene, camera, renderer, rig, tweens, physics, audio, hud, env, board, pieces, uncle, playerArm, fx, pigeon, li, chicken, post });
+const game = new Game({ scene, camera, renderer, rig, tweens, physics, audio, hud, env, board, pieces, uncle, playerArm, blackPlayerArm, fx, pigeon, li, chicken, post });
 
 // Performance: tiny parts (finger joints, nails, teeth, buttons, studs…) don't need to cast shadows —
 // each caster is one more draw call in the shadow pass, and their shadows are invisible anyway.
@@ -135,7 +137,8 @@ function tick() {
     game.update(dt, elapsed);
     game.hand.update(dt, elapsed);
     pieces.update(dt, elapsed);
-    uncle.update(dt, elapsed);
+    if (game.lanSide) blackPlayerArm.update(dt, elapsed);
+    else uncle.update(dt, elapsed);
     playerArm.update(dt, elapsed);
     env.update(dt, elapsed);
     flora.update(dt, elapsed);
@@ -143,7 +146,7 @@ function tick() {
     fx.update(dt, elapsed);
     li.update(dt, elapsed);
     chicken.update(dt);
-    pigeon.update(dt, elapsed, game.state === 'playing', cellHeight);
+    pigeon.update(dt, elapsed, game.state === 'playing' && !game.lanSide, cellHeight);
   }
   if (game.state === 'menu') { // slow attract-mode orbit behind the title screen
     const off = _orbitOff.copy(camera.position).sub(rig.controls.target).applyAxisAngle(_orbitAxis, dt * 0.08);

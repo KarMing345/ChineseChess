@@ -24,6 +24,7 @@ import { t, setLang, getLang, applyI18n, pickLang } from './ui/i18n.js';
 import { icon } from './ui/icons.js';
 import { confirmDialog, dialogOpen } from './ui/dialog.js';
 import { Tutorial } from './ui/tutorial.js';
+import { LanLobby } from './ui/lan.js';
 import { DialogueManager, PRIORITY, BlameSystem, antiCheatReaction, PokeCounter, COMEDY } from './systems/comedy.js';
 
 const SAVE = { best: 'xq3d.best', unlocked: 'xq3d.unlocked', wins: 'xq3d.wins', ach: 'xq3d.ach', bestBy: 'xq3d.bestByLevel', cleared: 'xq3d.cleared', match: 'xq3d.match', losses: 'xq3d.lossStreak' };
@@ -84,6 +85,8 @@ export class Game {
     this.settings = this.settings || new Settings();
     this._applySettings();
     this.tutorial = new Tutorial(this);
+    this.lan = new LanLobby(this);
+    this.lanSide = null;
     // Phase 6 comedy systems
     this.dialogue = new DialogueManager((line, dur) => this._speakNow(line, dur), () => this.elapsed);
     this.blame = new BlameSystem();
@@ -164,6 +167,10 @@ export class Game {
   resetBoard() {
     this.gen++;
     this.rev++;
+    this.lanState = null;
+    this.lanPlayback = false;
+    this.lanDisconnected = false;
+    this.rig.setFocus(null);
     this.ai.cancelAll(); // stale AI / hint results can never reach the new match (B-06)
     this.hintPending = false;
     this.hintToken = null;
@@ -178,13 +185,13 @@ export class Game {
     this.uncle.resetPose();
     this.env.tableGroup.position.set(0, 0, 0); this.env.tableGroup.rotation.set(0, 0, 0);
     this.board.group.position.set(0, 0, 0); this.board.group.rotation.set(0, 0, 0);
-    for (const arm of [this.playerArm, this.uncle.arm]) {
+    for (const arm of [this.playerArm, this.blackPlayerArm, this.uncle.arm]) {
       arm.target.copy(arm.restPinch); arm.idle = true; arm.setPose('relaxed'); arm.fingerDown = 0.4; arm.wristTwist = 0;
       arm.busy = false; arm.knock.set(0, 0, 0); arm.knockVel.set(0, 0, 0);
     }
     this.uncle.arm.allowStretch = false; // A-03: Uncle reaches by leaning / standing / turning
     this.playerArm.allowStretch = false;
-    this.playerArm.release(); this.uncle.arm.release();
+    this.playerArm.release(); this.blackPlayerArm.release(); this.uncle.arm.release();
     this.fx.clear();
     this.pigeon.reset();
     this.hand.reset();
@@ -208,8 +215,10 @@ export class Game {
     this.timeScale = 1; this.slowT = 0;
     this.b = createInitialBoard();
     this.pieces.syncToBoard(this.b, this.physics);
-    this.physics.add(this.uncle.tea, { radius: 0.5, halfH: 0.75, restitution: 0.2, bouncy: 0.3 });
-    this.uncle.tea.userData.body.sleeping = true;
+    if (!this.lanSide) {
+      this.physics.add(this.uncle.tea, { radius: 0.5, halfH: 0.75, restitution: 0.2, bouncy: 0.3 });
+      this.uncle.tea.userData.body.sleeping = true;
+    }
     this.history = [];
     this.positions = [positionKey(this.b, RED)];
     this.plyNoCapture = 0;
@@ -243,8 +252,8 @@ export class Game {
     this.hud.showHud(true);
     this.state = 'playing';
     this.phase = 'player';
-    this.rig.goTo(this.rig.presets[0].pos);
     this.rig.presetIndex = 0;
+    this.rig.goToPlayerPreset(!!this.lanSide);
     if (!opts.silent && this.level !== MAX_LEVEL) this.say(this.level === 1 ? COMEDY.l1Confident : LINES.greet, 'smug');
     this.hud.setAnger(0);
     if (!opts.silent) this.hud.toast(t('toast.level', { n: this.level }), t(`lv${this.level}.name`), false, 1800);
@@ -266,12 +275,96 @@ export class Game {
 
   toMenu() {
     this.state = 'menu';
+    const wasLan = !!this.lanSide;
+    if (wasLan) this.setLanSeat(null);
+    this.hud.setLan(null);
     this.resetBoard();
+    if (wasLan) {
+      this.cursor = { x: 4, y: 2 };
+      this.rig.presetIndex = 0;
+      this.rig.goToPlayerPreset(true);
+    }
     this.env.setLighting('menu', 0.8); // the menu always restores its own lighting (B-13)
     this.hud.showHud(false);
     this.hud.setCheck(null);
     this._renderMenu();
     this.hud.show('start');
+  }
+
+  beginLan(side, code) {
+    if (this.hand.free) this.hand.toggle(false);
+    this.setLanSeat(side);
+    this.newGame(1, { resume: true, silent: true });
+    this.cursor = { x: 4, y: side === RED ? 2 : 7 };
+    this.hud.setLan({ side, code });
+  }
+
+  setLanSeat(side) {
+    this.lanSide = side;
+    const black = side === BLACK;
+    this.rig.setSeat(black);
+    this.pieces.setFacingBlack(black);
+    this.li.setSeat(black);
+    this.li.setMood('watch', 0);
+    this.li.lookTarget.set(0, BOARD_TOP, 0);
+    this.uncle.setVisible(!side);
+    this.blackPlayerArm.group.visible = !!side;
+  }
+
+  setLanConnection(connected) {
+    if (connected) {
+      if (this.lanDisconnected) this.hud.setStatus('');
+    } else {
+      this.deselect();
+      this.phase = 'busy';
+      this.hud.setStatus(t('lan.connection'));
+    }
+    this.lanDisconnected = !connected;
+  }
+
+  syncLan(state) {
+    this.setLanConnection(true);
+    this.lanState = state;
+    this.hud.setTime(state.seconds);
+    if (this.lanPlayback) return;
+    if (this.history.length < state.moves.length) this.playLanMoves();
+    else this.finishLanSync(state);
+  }
+
+  async playLanMoves() {
+    const gen = this.gen;
+    this.lanPlayback = true;
+    this.phase = 'busy';
+    this.deselect();
+    try {
+      while (this.history.length < this.lanState.moves.length) {
+        const { side, move } = this.lanState.moves[this.history.length];
+        this.hud.setTurn(side, true);
+        await this.executeMove(move, side, { lan: true });
+        if (gen !== this.gen) return;
+      }
+    } finally {
+      if (gen === this.gen) this.lanPlayback = false;
+    }
+    this.finishLanSync(this.lanState);
+  }
+
+  finishLanSync(state) {
+    this.hud.setTurn(state.turn);
+    this.board.setCheck(state.check ? findKing(this.b, state.check) : null);
+    if (this.hud.checkWho !== state.check && state.check) this.audio.gong();
+    this.hud.setCheck(state.check);
+    this.updateSituation();
+    this.phase = !this.lanDisconnected && state.status === 'playing' && state.turn === this.lanSide ? 'player' : 'busy';
+    if (state.result) {
+      this.state = 'over';
+      this.deselect();
+      const { winner, reason } = state.result;
+      document.getElementById('lan-result-title').textContent = winner ? t('lan.winner', { side: t(`lan.side.${winner}`) }) : t('lan.draw');
+      document.getElementById('lan-result-reason').textContent = t(reason === 'resign' ? 'lan.resign' : `reason.${reason}`);
+      document.getElementById('lan-result-detail').textContent = t('lan.resultDetail', { code: state.code, n: state.revision });
+      this.hud.show('lan-result');
+    }
   }
 
   // ------------------------------------------------------------------ menu, level cards, achievements
@@ -390,6 +483,10 @@ export class Game {
     const redIn = isInCheck(this.b, RED), blackIn = isInCheck(this.b, BLACK);
     this.board.setCheck(redIn ? findKing(this.b, RED) : blackIn ? findKing(this.b, BLACK) : null);
     this.hud.setCheck(redIn ? 'r' : blackIn ? 'b' : null);
+    this.updateSituation();
+  }
+
+  updateSituation() {
     let diff = 0;
     for (const row of this.b) for (const p of row) if (p && p.t !== 'K') diff += (p.s === RED ? 1 : -1) * VALUES[p.t];
     this.hud.setSituation(diff);
@@ -502,6 +599,7 @@ export class Game {
   _back() {
     this.audio.select();
     const cur = this.hud.current;
+    if (cur === 'lan') return this.lan.leave();
     if (cur === 'settings' && this._settingsFrom === 'pause') return this.hud.show('pause');
     if (cur === 'settings' && this.state === 'playing') return this.hud.hideScreens();
     if (cur === 'help' && this._helpFrom === 'pause') return this.hud.show('pause');
@@ -526,11 +624,16 @@ export class Game {
   }
 
   action(act) {
+    if (this.lanSide && act === 'pause') {
+      if (this.state === 'playing') this.lan.leave();
+      return;
+    }
+    if (this.lanSide && ['undo', 'hint', 'free', 'slapface', 'flip'].includes(act)) return;
     switch (act) {
       case 'undo': this.undo(); break;
       case 'hint': this.hint(); break;
       case 'view': { this.rig.nextPreset(); this.hud.toast(t('toast.view', { v: t('cam.' + this.rig.presetIndex) }), '', true); if (this.tutorial.active) this.tutorial.report({ on: 'action', act: 'view' }); break; }
-      case 'settings': if (this.state === 'playing') this.pause(); this.openSettings(); break;
+      case 'settings': if (this.state === 'playing' && !this.lanSide) this.pause(); this.openSettings(); break;
       case 'follow': this.settings.set('cameraFollow', !this.rig.follow); this.hud.toast(t('toast.follow', { v: t(this.rig.follow ? 'on' : 'off') }), '', true); break;
       case 'music': this.hud.setToggle('music', this.audio.toggleMusic()); break;
       case 'voice': this.settings.set('voiceOn', !this.audio.voiceOn); break;
@@ -566,6 +669,7 @@ export class Game {
       setPointer(e);
       if (this.state !== 'playing' && this.state !== 'over') return;
       if (e.button === 2) {
+        if (this.lanSide) return;
         if (this.hand.held && this.hand.held.mesh === this.chicken.mesh) { this.squeezeChicken(); return; }
         this.hand.slap(this._pick()); return;
       }
@@ -589,6 +693,7 @@ export class Game {
       if (e.repeat) return;
       const k = e.code;
       if (dialogOpen()) return;
+      if (k === 'Escape' && this.hud.current === 'lan-result') { this.lan.leave(); return; }
       if (k === 'Escape' && this.hud.current && !['pause', 'start', 'over'].includes(this.hud.current)) { this._back(); return; }
       if (k === 'Escape' && this.tutorial.active) { this.tutorial.finish(true); return; }
       if (k === 'Escape' && (this.performing || this.slowT > 0)) { this.skipComedy(); return; }
@@ -596,21 +701,22 @@ export class Game {
       if (k === 'Escape' || k === 'KeyP') { this.action('pause'); return; }
       if (k === 'KeyM') { this.action('music'); return; }
       if (this.state === 'paused') return; // while paused only pause/resume and music respond
-      if (k === 'KeyR' && this.state !== 'menu' && !this.tutorialMode) { this.confirmRestart(); return; }
+      if (k === 'KeyR' && this.state !== 'menu' && !this.tutorialMode && !this.lanSide) { this.confirmRestart(); return; }
       if (k === 'KeyV') { this.action('view'); return; }
       if (k === 'KeyC') { this.action('follow'); return; }
       if (k === 'KeyF' && this.state !== 'menu') { this.action('free'); return; }
       if (k === 'KeyK') { this.action('slapface'); return; }
-      if (['Digit1', 'Digit2', 'Digit3', 'Digit4'].includes(k) && this.state !== 'menu') { this.hand.doGesture(+k.slice(5)); return; }
-      if (this.state !== 'playing') return;
-      if (k === 'KeyU') this.undo();
-      else if (k === 'KeyH') this.hint();
+      if (['Digit1', 'Digit2', 'Digit3', 'Digit4'].includes(k) && this.state !== 'menu' && !this.lanSide) { this.hand.doGesture(+k.slice(5)); return; }
+      if (this.state !== 'playing' || this.hud.current) return;
+      if (k === 'KeyU') this.action('undo');
+      else if (k === 'KeyH') this.action('hint');
       else if (k === 'KeyT') this.action('flip');
       else if (k.startsWith('Arrow')) {
         e.preventDefault();
         const d = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, 1], ArrowDown: [0, -1] }[k];
-        this.cursor.x = THREE.MathUtils.clamp(this.cursor.x + d[0], 0, 8);
-        this.cursor.y = THREE.MathUtils.clamp(this.cursor.y + d[1], 0, 9);
+        const step = this.lanSide === BLACK ? -1 : 1;
+        this.cursor.x = THREE.MathUtils.clamp(this.cursor.x + d[0] * step, 0, 8);
+        this.cursor.y = THREE.MathUtils.clamp(this.cursor.y + d[1] * step, 0, 9);
         this.board.setCursor(this.cursor);
         this.audio.hover();
       } else if (k === 'Enter' || k === 'Space') {
@@ -620,9 +726,9 @@ export class Game {
       }
     });
     addEventListener('keyup', (e) => this.rig.keys.delete(e.code));
-    addEventListener('blur', () => { this.rig.keys.clear(); this.pause(); });
+    addEventListener('blur', () => { this.rig.keys.clear(); if (!this.lanSide) this.pause(); });
     // switching browser tabs pauses the match too, so the clock never runs unseen
-    document.addEventListener('visibilitychange', () => { if (document.hidden) { this.rig.keys.clear(); this.pause(); } });
+    document.addEventListener('visibilitychange', () => { if (document.hidden) { this.rig.keys.clear(); if (!this.lanSide) this.pause(); } });
   }
 
   /** Raycaster picking (W11): pieces, move markers, the board plane, Uncle Wang, the tea jar. */
@@ -633,11 +739,13 @@ export class Game {
     for (const m of this.board.dotPool) if (m.visible) targets.push(m);
     this._pushPieces(targets);
     targets.push(this.board.pickPlane);
-    for (const m of this.uncle.parts) targets.push(m);
-    for (const m of this.uncle.tea.children) targets.push(m);
-    if (this.pigeon.root.visible) targets.push(this.pigeon.root);
-    for (const m of this.li.parts) targets.push(m);
-    targets.push(this.chicken.mesh);
+    if (!this.lanSide) {
+      for (const m of this.uncle.parts) targets.push(m);
+      for (const m of this.uncle.tea.children) targets.push(m);
+      if (this.pigeon.root.visible) targets.push(this.pigeon.root);
+      for (const m of this.li.parts) targets.push(m);
+      targets.push(this.chicken.mesh);
+    }
     const hits = this.raycaster.intersectObjects(targets, true, (this._hits || (this._hits = [])));
     const res = this._classify(hits);
     hits.length = 0;
@@ -690,6 +798,7 @@ export class Game {
     if (this.state !== 'playing') return;
     const hit = this._pick();
     if (!hit) return;
+    if (this.lanSide) { if (hit.cell) this.handleCell(hit.cell); return; }
     if (hit.kind === 'uncle' || hit.kind === 'head') { this.mischief++; const egg = this.pokes.poke(this.elapsed); if (egg) this.say([egg], 'angry', 3, null, { pri: PRIORITY.important }); else this.say(LINES.poke, 'angry'); this.audio.boing(); this.uncle.setMood('shake', 0.8); this.uncle.anger = Math.min(100, this.uncle.anger + 4); return; }
     if (hit.kind === 'belly') { this.tickle(); return; }
     if (hit.kind === 'pigeon') { this.shooPigeon(hit.point, 'click'); return; }
@@ -704,9 +813,10 @@ export class Game {
     const p = this.b[cell.y][cell.x];
     if (this.selected) {
       const mv = this.selectedMoves.find((m) => m.tx === cell.x && m.ty === cell.y);
-      if (mv) { this.playerMove(mv); return; }
+      if (mv) { if (this.lanSide) this.lan.move(mv); else this.playerMove(mv); return; }
     }
-    if (p && p.s === RED) { this.select(cell); return; }
+    if (p && p.s === (this.lanSide || RED)) { this.select(cell); return; }
+    if (this.lanSide) { this.deselect(); return; }
     if (p && p.s === BLACK) { this.audio.error(); this.say(LINES.touchBlack, 'smug', 2); }
     this.deselect();
   }
@@ -807,25 +917,30 @@ export class Game {
     this.hud.setTurn(RED);
   }
 
-  async executeMove(m, side, opts = {}) {
-    const gen = this.gen;
+  recordMove(m, side, score = true) {
     const notation = moveToNotation(this.b, m);
     const mover = this.b[m.fy][m.fx];
     const captured = this.b[m.ty][m.tx];
-    const moverMesh = this.pieces.get(mover.id);
-    const capMesh = captured ? this.pieces.get(captured.id) : null;
     const entry = { m, captured, notation, side, plyNoCapture: this.plyNoCapture };
     makeMove(this.b, m);
     this.rev++; // any AI / hint request for the previous position is now stale
-    if (captured) entry.scoreDelta = this.scoreBook.recordCapture(side, captured.t);
+    if (captured && score) entry.scoreDelta = this.scoreBook.recordCapture(side, captured.t);
     this.history.push(entry);
-    if (this.history.length >= 100 && !this.tutorialMode) this.achieve('grandson');
+    if (score && this.history.length >= 100 && !this.tutorialMode) this.achieve('grandson');
     this.plyNoCapture = captured ? 0 : this.plyNoCapture + 1;
     this.positions.push(positionKey(this.b, opp(side)));
     this.hud.setMoves(this.history);
-    if (capMesh) capMesh.userData.cell = null;
+    if (captured) this.pieces.get(captured.id).userData.cell = null;
+    return { mover, captured, entry };
+  }
 
-    const arm = side === RED ? this.playerArm : this.uncle.arm;
+  async executeMove(m, side, opts = {}) {
+    const gen = this.gen;
+    const { mover, captured, entry } = this.recordMove(m, side, !opts.lan);
+    const moverMesh = this.pieces.get(mover.id);
+    const capMesh = captured ? this.pieces.get(captured.id) : null;
+
+    const arm = side === RED ? this.playerArm : opts.lan ? this.blackPlayerArm : this.uncle.arm;
     this.rig.setFocus(moverMesh.position);
     if (opts.manual) {
       // dropped by the free hand: the piece lands, the victim is knocked into the tray
@@ -848,6 +963,14 @@ export class Game {
     if (gen !== this.gen) return;
     this.rig.setFocus(null);
     moverMesh.userData.cell = { x: m.tx, y: m.ty };
+
+    if (opts.lan) {
+      if (captured) this.hud.addCaptured(captured, side === RED);
+      this.board.setLastMove(m);
+      this._afterPositionChange();
+      if (this.hud.checkWho) this.audio.gong();
+      return;
+    }
 
     if (captured) {
       const name = NAMES[captured.s][captured.t];
@@ -901,8 +1024,9 @@ export class Game {
     const alive = () => gen === this.gen;
     const from = this.pieces.restPosition(m.fx, m.fy);
     const to = this.pieces.restPosition(m.tx, m.ty);
-    const isUncle = side === BLACK;
+    const isUncle = arm === this.uncle.arm;
     const anim = this.uncle.anim;
+    const lookTarget = this.lanSide ? this.li.lookTarget : this.uncle.lookTarget;
     // Uncle Wang slams harder at higher levels and when capturing (he is very proud of captures)
     const power = isUncle ? 0.55 + this.level * 0.12 + (capMesh ? 0.45 : 0) : capMesh ? 0.75 : 0.3;
     const moveArm = (p, dur, ease = Ease.inOut, fd) => {
@@ -927,7 +1051,7 @@ export class Game {
 
     const pickUp = async (p) => { // steps 1–3 for a piece standing at p
       state('Reaching');
-      this.uncle.lookTarget.copy(p);
+      lookTarget.copy(p);
       arm.setPose('open');
       await moveArm(_tmpV.copy(p).add(ABOVE), 0.42, Ease.inOut, 0.85);
       if (!alive()) return false;
@@ -978,7 +1102,7 @@ export class Game {
     const p1 = p0.clone().lerp(p2, 0.5);
     p1.y = Math.max(p0.y, p2.y) + 0.8 + power * 0.8;
     const dist = p0.distanceTo(p2);
-    this.uncle.lookTarget.copy(to);
+    lookTarget.copy(to);
     await tw.to(0.36 + dist * 0.035, (k) => {
       const a = (1 - k) * (1 - k), b = 2 * (1 - k) * k, c = k * k;
       arm.target.set(a * p0.x + b * p1.x + c * p2.x, a * p0.y + b * p1.y + c * p2.y, a * p0.z + b * p1.z + c * p2.z);
@@ -1030,7 +1154,7 @@ export class Game {
     if (!isUncle) arm.allowStretch = !!this.hand.free;
     arm.idle = !(arm === this.playerArm && this.hand.free);
     arm.busy = false;
-    this._keepTeaOnTable();
+    if (!this.lanSide) this._keepTeaOnTable();
   }
 
   _keepTeaOnTable() {
@@ -1274,7 +1398,8 @@ export class Game {
   // ------------------------------------------------------------------ per-frame
   update(dt, time) {
     const playing = this.state === 'playing';
-    if (playing) {
+    const pa = this.lanSide === BLACK ? this.blackPlayerArm : this.playerArm;
+    if (playing && !this.lanSide) {
       // the clock itself is advanced in tickReal() with REAL time (B-09)
       this.hud.setTime(this.clock.total);
       const limit = this.clock.moveLimit;
@@ -1308,11 +1433,12 @@ export class Game {
       }
       const hit = this._hoverHit;
       const cell = hit && hit.cell;
-      this.board.setHover(cell && this.b[cell.y][cell.x] && this.b[cell.y][cell.x].s === RED ? cell : null);
+      const ownSide = this.lanSide || RED;
+      this.board.setHover(cell && this.b[cell.y][cell.x]?.s === ownSide ? cell : null);
       this.handGoal = hit && hit.point && this.board.bounds.containsPoint(hit.point)
-        ? _hoverGoal.copy(hit.point).setY(BOARD_TOP + PIECE_HH + 1.3).lerp(this.playerArm.restPinch, 0.35)
+        ? _hoverGoal.copy(hit.point).setY(BOARD_TOP + PIECE_HH + 1.3).lerp(pa.restPinch, 0.35)
         : null;
-      this.renderer.domElement.style.cursor = hit && (hit.kind === 'target' || (hit.kind === 'piece' && this.b[hit.cell.y][hit.cell.x]?.s === RED)) ? 'pointer' : 'default';
+      this.renderer.domElement.style.cursor = hit && (hit.kind === 'target' || (hit.kind === 'piece' && this.b[hit.cell.y][hit.cell.x]?.s === ownSide)) ? 'pointer' : 'default';
     } else if (!this.hand.free) {
       this.board.setHover(null);
       this.handGoal = null;
@@ -1320,8 +1446,7 @@ export class Game {
     this.dialogue.update();
     if (this.uncle.mood === 'stare') this.uncle.lookTarget.copy(this.playerArm.hand.position); // anti-cheat glare
     document.getElementById('btn-skip').classList.toggle('hidden', !(this.performing || (this.timeScale < 1 && this.slowT > 0)));
-    this._updateComedy(dt, time);
-    const pa = this.playerArm;
+    if (!this.lanSide) this._updateComedy(dt, time);
     if (pa.idle && !this.hand.free && !this.hand.slapping && !this.hand.gesture && this.phase !== 'busy' && !this.flipped) {
       const goal = this.handGoal || pa.restPinch;
       pa.target.lerp(goal, Math.min(1, dt * 3.5));

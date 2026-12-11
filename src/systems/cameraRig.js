@@ -28,6 +28,8 @@ export class CameraRig {
       { name: '侧面 Cinematic', pos: new THREE.Vector3(15, 7.5, 6) },
     ];
     this.presetIndex = 0;
+    this.seat = 1;
+    this.homeTarget = HOME_TARGET.clone();
     camera.position.copy(this.presets[0].pos);
     this.follow = true;
     this.focus = null;
@@ -43,11 +45,28 @@ export class CameraRig {
 
   nextPreset() {
     this.presetIndex = (this.presetIndex + 1) % this.presets.length;
-    this.goTo(this.presets[this.presetIndex].pos);
+    this.goToPlayerPreset();
     return this.presets[this.presetIndex].name;
   }
 
-  goTo(pos, target = HOME_TARGET, dur = 0.9) {
+  setSeat(black) {
+    this.seat = black ? -1 : 1;
+    this.homeTarget.copy(HOME_TARGET).multiply(new THREE.Vector3(this.seat, 1, this.seat));
+  }
+
+  goToPlayerPreset(immediate = false) {
+    const { pos } = this.presets[this.presetIndex];
+    const seatPosition = new THREE.Vector3(pos.x * this.seat, pos.y, pos.z * this.seat);
+    if (!immediate) return this.goTo(seatPosition);
+    this.busy = false;
+    this.shakeAmt = 0;
+    this.shakeOffset.set(0, 0, 0);
+    this.camera.position.copy(seatPosition);
+    this.controls.target.copy(this.homeTarget);
+    this.controls.update();
+  }
+
+  goTo(pos, target = this.homeTarget, dur = 0.9) {
     const p0 = this.camera.position.clone(), t0 = this.controls.target.clone();
     this.busy = true;
     return this.tweens.to(dur, (k) => {
@@ -72,7 +91,7 @@ export class CameraRig {
     }
     // follow: drift the orbit target toward the action, then back home
     if (this.follow && !this.busy) {
-      const goal = this.focus ? HOME_TARGET.clone().lerp(this.focus, 0.35) : HOME_TARGET;
+      const goal = this.focus ? this.homeTarget.clone().lerp(this.focus, 0.35) : this.homeTarget;
       this.controls.target.lerp(goal, Math.min(1, dt * 2.5));
     }
     this.controls.update();

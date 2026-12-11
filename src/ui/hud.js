@@ -9,7 +9,7 @@ import { NAMES } from '../core/rules.js';
 import { t, pickLang, getLang } from './i18n.js';
 
 const $ = (id) => document.getElementById(id);
-const SCREENS = ['start', 'levels', 'achievements', 'settings', 'about', 'help', 'pause', 'over'];
+const SCREENS = ['start', 'lan', 'levels', 'achievements', 'settings', 'about', 'help', 'pause', 'over', 'lan-result'];
 
 export class Hud {
   constructor() {
@@ -58,6 +58,11 @@ export class Hud {
   setTurn(side, thinking = false) {
     this.side = side; this.thinking = thinking;
     this.el.chip.className = 'chip ' + (side === 'r' ? 'red' : 'black');
+    if (this.lan) {
+      this.el.turnText.textContent = t(`lan.side.${side}`);
+      this.el.ai.textContent = t(thinking ? 'lan.moving' : side === this.lan.side ? 'hud.yourMove' : 'lan.theirMove');
+      return;
+    }
     this.el.turnText.textContent = side === 'r' ? t('hud.you') : t('hud.uncle');
     this.el.ai.textContent = side === 'r' ? t('hud.yourMove') : thinking ? t('hud.thinking') : t('hud.moving');
   }
@@ -67,6 +72,26 @@ export class Hud {
     this.el.levelTitle.textContent = t('hud.level', { n });
     this.el.levelName.textContent = t(`lv${n}.name`);
     if (this.el.undo) this.el.undo.disabled = !undoAllowed;
+  }
+  setLan(lan) {
+    this.lan = lan;
+    this.el.hud.classList.toggle('lan', !!lan);
+    const button = this.el.hud.querySelector('[data-act="pause"]');
+    button.dataset.i18nLabel = lan ? 'lan.leave' : 'hud.pause';
+    button.title = t(button.dataset.i18nLabel);
+    button.setAttribute('aria-label', button.title);
+    for (const [element, lanKey, soloKey] of [
+      [this.el.capsR, 'lan.captured.r', 'hud.capturedYou'],
+      [this.el.capsB, 'lan.captured.b', 'hud.capturedUncle'],
+    ]) {
+      const title = element.previousElementSibling;
+      title.dataset.i18n = lan ? lanKey : soloKey;
+      title.textContent = t(title.dataset.i18n);
+    }
+    if (!lan) return;
+    this.el.level.textContent = '2P';
+    this.el.levelTitle.textContent = t('lan.room', { code: lan.code });
+    this.el.levelName.textContent = t('lan.you', { side: t(`lan.side.${lan.side}`) });
   }
   setScore(s) { this.el.score.textContent = Math.round(s); }
   setBest(s) { this.el.best.textContent = Math.round(s); }
@@ -83,7 +108,9 @@ export class Hud {
   setCheck(who) {
     this.checkWho = who;
     this.el.check.classList.toggle('hidden', !who);
-    if (who) this.el.checkText.textContent = who === 'r' ? t('hud.check') : t('hud.checkUncle');
+    if (who) this.el.checkText.textContent = this.lan
+      ? t('lan.check', { side: t(`lan.side.${who}`) })
+      : t(who === 'r' ? 'hud.check' : 'hud.checkUncle');
   }
 
   /** short status line (selection info etc.) */
@@ -230,7 +257,8 @@ export class Hud {
 
   /** re-render language-dependent dynamic text */
   relabel() {
-    if (this.lv) this.setLevel(this.lv, null, !(this.el.undo && this.el.undo.disabled));
+    if (this.lan) this.setLan(this.lan);
+    else if (this.lv) this.setLevel(this.lv, null, !(this.el.undo && this.el.undo.disabled));
     if (this.side) this.setTurn(this.side, this.thinking);
     if (this.checkWho) this.setCheck(this.checkWho);
     this._anger = -1;
