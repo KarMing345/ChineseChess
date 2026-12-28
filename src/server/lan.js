@@ -2,7 +2,7 @@ import { randomBytes, randomInt } from 'node:crypto';
 import { networkInterfaces } from 'node:os';
 import {
   RED, BLACK, createInitialBoard, gameStatus, inBoard, legalMovesFrom, makeMove, opp, positionKey,
-} from '../src/core/rules.js';
+} from '../core/rules.js';
 
 const CODE_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 const ROOM_TTL = 2 * 60 * 60 * 1000;
