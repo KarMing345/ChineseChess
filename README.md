@@ -13,7 +13,7 @@ npm install
 npm run dev        # development server → http://localhost:5173
 npm test           # 8 Node test suites (rules, AI, logic, AI client, animation, UI data, comedy)
 npm run build      # production build → dist/
-npx vite preview   # serve dist/ — the AI runs in a module Web Worker, so use a server, not file://
+npm run preview    # serve dist/ — the AI runs in a module Web Worker, so use a server, not file://
 ```
 
 ## Local multiplayer

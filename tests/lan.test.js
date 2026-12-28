@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { createServer } from 'node:http';
-import { createLanMiddleware } from '../server/lan.js';
+import { createLanMiddleware } from '../src/server/lan.js';
 
 const app = createServer((req, res) => createHandler(req, res, () => res.writeHead(404).end()));
 const createHandler = createLanMiddleware();
