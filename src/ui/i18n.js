@@ -146,6 +146,7 @@ const STR = {
   'cam.0': ['玩家视角', 'Player view'], 'cam.1': ['俯视', 'Top-down'], 'cam.2': ['电影视角', 'Cinematic'], 'cam.3': ['自由视角', 'Free camera'],
   'skip': ['跳过 ▸', 'Skip ▸'],
   'loading': ['加载中…', 'Loading…'],
+  'loadFailed': ['棋子模型加载失败，请刷新页面', 'Could not load the piece models. Please reload the page.'],
 };
 
 let lang = 'zh';

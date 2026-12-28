@@ -1,6 +1,6 @@
 // ============================================================
-// textures.js — every texture in the game is drawn procedurally with
-// the Canvas 2D API (W13), so no external image assets are needed.
+// textures.js — the textures of everything except the pieces (theirs are
+// inside the GLB files), drawn procedurally with the Canvas 2D API (W13).
 // ============================================================
 import * as THREE from 'three';
 
@@ -152,52 +152,6 @@ export function boardTexture() {
   ctx.fillText('观棋不语真君子 · 落子无悔大丈夫', px(4), py(0) + S * 0.52);
   ctx.globalAlpha = 1;
   return toTexture(c);
-}
-
-const faceCache = new Map();
-/** Engraved character face for a piece (red or black ink on boxwood). */
-export function pieceFaceTexture(char, side) {
-  const key = char + side;
-  if (faceCache.has(key)) return faceCache.get(key);
-  const N = 256;
-  const c = document.createElement('canvas');
-  c.width = c.height = N;
-  const ctx = c.getContext('2d');
-  const g = ctx.createRadialGradient(N * 0.4, N * 0.38, 10, N / 2, N / 2, N * 0.55);
-  g.addColorStop(0, '#f6dfb4');
-  g.addColorStop(0.7, '#e7c48c');
-  g.addColorStop(1, '#c99a5c');
-  ctx.fillStyle = g;
-  ctx.fillRect(0, 0, N, N);
-  // faint grain
-  const r = rng(char.charCodeAt(0));
-  ctx.strokeStyle = 'rgba(140,90,40,0.10)';
-  for (let i = 0; i < 18; i++) {
-    ctx.lineWidth = 1 + r() * 2;
-    ctx.beginPath();
-    const y0 = r() * N;
-    for (let x = 0; x <= N; x += 8) ctx.lineTo(x, y0 + Math.sin(x * 0.03 + i) * 6);
-    ctx.stroke();
-  }
-  const color = side === 'r' ? '#b5121b' : '#161616';
-  ctx.strokeStyle = color;
-  ctx.lineWidth = 7;
-  ctx.beginPath(); ctx.arc(N / 2, N / 2, N * 0.40, 0, Math.PI * 2); ctx.stroke();
-  ctx.lineWidth = 2;
-  ctx.beginPath(); ctx.arc(N / 2, N / 2, N * 0.355, 0, Math.PI * 2); ctx.stroke();
-  ctx.font = `bold ${N * 0.46}px ${CJK_FONT}`;
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'middle';
-  // engraved look: light lower-right edge, dark upper-left, then ink
-  ctx.fillStyle = 'rgba(255,245,220,0.8)';
-  ctx.fillText(char, N / 2 + 2, N / 2 + 6);
-  ctx.fillStyle = 'rgba(60,30,10,0.6)';
-  ctx.fillText(char, N / 2 - 2, N / 2 + 2);
-  ctx.fillStyle = color;
-  ctx.fillText(char, N / 2, N / 2 + 4);
-  const t = toTexture(c);
-  faceCache.set(key, t);
-  return t;
 }
 
 /** Weathered granite paving for the park floor. */
@@ -414,28 +368,6 @@ export function boardNormal() {
   ctx.globalAlpha = 0.25;
   ctx.drawImage(noiseCanvas(256, { scale: 4, octaves: 3, seed: 5 }), 0, 0, c.width, c.height);
   return normalTexture(c, 4);
-}
-
-const pieceNormalCache = new Map();
-/** Engraved character relief for a piece face. */
-export function pieceFaceNormal(char) {
-  if (pieceNormalCache.has(char)) return pieceNormalCache.get(char);
-  const N = 256;
-  const c = document.createElement('canvas');
-  c.width = c.height = N;
-  const ctx = c.getContext('2d');
-  ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, N, N);
-  ctx.filter = 'blur(1.5px)';
-  ctx.strokeStyle = '#000';
-  ctx.lineWidth = 7; ctx.beginPath(); ctx.arc(N / 2, N / 2, N * 0.4, 0, Math.PI * 2); ctx.stroke();
-  ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(N / 2, N / 2, N * 0.355, 0, Math.PI * 2); ctx.stroke();
-  ctx.font = `bold ${N * 0.46}px ${CJK_FONT}`;
-  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-  ctx.fillStyle = '#000';
-  ctx.fillText(char, N / 2, N / 2 + 4);
-  const t = normalTexture(c, 5);
-  pieceNormalCache.set(char, t);
-  return t;
 }
 
 /** Ribbed knit (老头衫 singlet) height + colour, with a couple of moth holes. */

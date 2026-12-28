@@ -210,8 +210,8 @@
         </ul>
         <h3>素材来源</h3>
         <ul class="credits">
-          <li><b>3D 模型</b>：全部由作者用 Three.js 基本几何体和程序化网格制作（棋盘、棋子、桌子、老王、手臂、灯笼、树木）。</li>
-          <li><b>贴图</b>：全部用 Canvas 2D 在代码中生成（木纹、棋盘线、棋子字面、石砖、天空、灯笼、布料、老头衫）。</li>
+          <li><b>3D 模型</b>：14 种棋子是作者自制的 GLB 3D 模型文件（public/models/），用 GLTFLoader 载入。其余由作者用 Three.js 基本几何体和程序化网格制作（棋盘、桌子、老王、手臂、灯笼、树木）。</li>
+          <li><b>贴图</b>：棋子的木纹和字面保存在 GLB 文件里。其余用 Canvas 2D 在代码中生成（木纹、棋盘线、石砖、天空、灯笼、布料、老头衫）。</li>
           <li><b>音效与音乐</b>：全部用 Web Audio API 实时合成，不使用任何音频文件。</li>
           <li><b>语音</b>：老王的台词由浏览器自带的 SpeechSynthesis 朗读（如果设备支持）；字幕始终显示。</li>
           <li><b>字体</b>：使用你系统自带的中文字体（楷体 / 宋体 / Noto Serif SC）。</li>
@@ -241,8 +241,8 @@
         </ul>
         <h3>Credits</h3>
         <ul class="credits">
-          <li><b>3D models</b> — all built by the author from Three.js primitives and procedural meshes (board, pieces, table, Uncle Wang, arms, lanterns, trees).</li>
-          <li><b>Textures</b> — all generated in code with the Canvas 2D API (wood grain, board lines, piece faces, stone tiles, sky, lanterns, fabric, the singlet).</li>
+          <li><b>3D models</b> — the 14 kinds of pieces are GLB 3D model files made by the author (public/models/), loaded with GLTFLoader. Everything else is built by the author from Three.js primitives and procedural meshes (board, table, Uncle Wang, arms, lanterns, trees).</li>
+          <li><b>Textures</b> — the wood grain and characters of the pieces are stored inside the GLB files. Everything else is generated in code with the Canvas 2D API (wood grain, board lines, stone tiles, sky, lanterns, fabric, the singlet).</li>
           <li><b>Sound effects &amp; music</b> — all synthesised at runtime with the Web Audio API (no audio files).</li>
           <li><b>Voice</b> — Uncle Wang’s lines are read by the browser’s built-in SpeechSynthesis (if available); subtitles are always shown.</li>
           <li><b>Fonts</b> — your system’s Chinese fonts (KaiTi / Songti / Noto Serif SC).</li>

@@ -1,54 +1,58 @@
 // ============================================================
-// pieces.js — 3D xiangqi pieces: turned boxwood discs (LatheGeometry)
-// with an engraved canvas-texture face. Also handles the little
-// gravity "hop" pieces make when Uncle Wang slams the board.
+// pieces.js — the 3D xiangqi pieces: engraved boxwood discs, loaded
+// with GLTFLoader from 14 model files (public/models/*.glb, one for
+// each character). Also handles the little gravity "hop" pieces make
+// when Uncle Wang slams the board.
 // ============================================================
 import * as THREE from 'three';
-import { NAMES } from '../core/rules.js';
-import { pieceFaceTexture, pieceFaceNormal, woodSet } from './textures.js';
-import { PIECE_R, PIECE_HH, BOARD_TOP, cellToWorld } from './board.js';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { PIECE_HH, BOARD_TOP, cellToWorld } from './board.js';
 import { GRAVITY } from '../systems/physics.js';
+
+// model file of a piece = type + side, e.g. models/general_red.glb
+const TYPE_FILE = { K: 'general', A: 'advisor', B: 'elephant', N: 'horse', R: 'chariot', C: 'cannon', P: 'soldier' };
+const SIDE_FILE = { r: 'red', b: 'black' };
 
 export class PieceSet {
   constructor(scene) {
     this.scene = scene;
     this.meshes = new Map(); // piece id → Group
-    const r = PIECE_R, h = PIECE_HH, b = 0.045;
-    // rounded disc profile, revolved around Y
-    const pts = [
-      new THREE.Vector2(0, -h), new THREE.Vector2(r - b, -h), new THREE.Vector2(r - b * 0.3, -h + b * 0.3),
-      new THREE.Vector2(r, -h + b), new THREE.Vector2(r, h - b), new THREE.Vector2(r - b * 0.3, h - b * 0.3),
-      new THREE.Vector2(r - b, h), new THREE.Vector2(0, h),
-    ];
-    this.bodyGeo = new THREE.LatheGeometry(pts, 72);
-    this.faceGeo = new THREE.CircleGeometry(r - b * 0.95, 64);
-    const wood = woodSet({ base: '#d9a866', dark: 'rgba(110,60,20,', seed: 77, rings: 20 }, 256, null, 2);
-    this.bodyMat = new THREE.MeshPhysicalMaterial({ ...wood, roughness: 0.4, clearcoat: 0.6, clearcoatRoughness: 0.2 });
-    this.faceMats = new Map();
+    this.models = new Map(); // side + type ('rK') → [body, face] meshes from the GLB file
     this.hopping = new Set();
     this.faceAngle = 0;
   }
 
-  faceMat(char, side) {
-    const key = char + side;
-    if (!this.faceMats.has(key)) {
-      this.faceMats.set(key, new THREE.MeshPhysicalMaterial({ map: pieceFaceTexture(char, side), normalMap: pieceFaceNormal(char), normalScale: new THREE.Vector2(0.8, 0.8), roughness: 0.38, clearcoat: 0.6, clearcoatRoughness: 0.2 }));
+  /** Load the 14 model files. Pieces already standing on the board get their model here. */
+  async load() {
+    const loader = new GLTFLoader();
+    const jobs = [];
+    for (const s in SIDE_FILE) for (const t in TYPE_FILE) {
+      const url = `${import.meta.env.BASE_URL}models/${TYPE_FILE[t]}_${SIDE_FILE[s]}.glb`;
+      jobs.push(loader.loadAsync(url).then((gltf) => {
+        const body = gltf.scene.getObjectByName('body'), face = gltf.scene.getObjectByName('face');
+        body.castShadow = body.receiveShadow = face.receiveShadow = true;
+        for (const { material } of [body, face]) material.map.anisotropy = material.normalMap.anisotropy = 8; // sharp characters at a low angle
+        this.models.set(s + t, [body, face]);
+      }));
     }
-    return this.faceMats.get(key);
+    await Promise.all(jobs);
+    for (const g of this.meshes.values()) this._addModel(g);
+  }
+
+  /** Put a copy of the model into a piece (geometry, materials and textures are shared). */
+  _addModel(g) {
+    const model = this.models.get(g.userData.side + g.userData.type);
+    if (!model || g.children.length) return; // still loading (load() adds it later), or already there
+    const [body, face] = model.map((m) => m.clone());
+    face.rotation.z = this.faceAngle;
+    g.add(body, face);
+    for (const c of g.children) c.userData.root = g;
   }
 
   create(p) {
     const g = new THREE.Group();
-    const body = new THREE.Mesh(this.bodyGeo, this.bodyMat);
-    body.castShadow = body.receiveShadow = true;
-    const face = new THREE.Mesh(this.faceGeo, this.faceMat(NAMES[p.s][p.t], p.s));
-    face.rotation.x = -Math.PI / 2; // canvas "up" faces away from the player → readable
-    face.rotation.z = this.faceAngle;
-    face.position.y = PIECE_HH + 0.001;
-    face.receiveShadow = true;
-    g.add(body, face);
     g.userData = { kind: 'piece', pieceId: p.id, side: p.s, type: p.t, hop: { y: 0, v: 0, tilt: new THREE.Vector2(), tiltV: new THREE.Vector2() }, lift: 0 };
-    for (const c of g.children) c.userData.root = g;
+    this._addModel(g);
     this.scene.add(g);
     this.meshes.set(p.id, g);
     return g;
@@ -58,7 +62,7 @@ export class PieceSet {
 
   setFacingBlack(black) {
     this.faceAngle = black ? Math.PI : 0;
-    for (const mesh of this.meshes.values()) mesh.children[1].rotation.z = this.faceAngle;
+    for (const mesh of this.meshes.values()) if (mesh.children[1]) mesh.children[1].rotation.z = this.faceAngle; // [1] = the face
   }
 
   restPosition(x, y, out = new THREE.Vector3()) {

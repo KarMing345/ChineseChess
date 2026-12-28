@@ -115,8 +115,8 @@ Results are in `docs/FINAL_REPORT.md`. The production build (`npm run build` →
 
 ## 7. Asset credits
 
-- **3D models** — all made by the author in code (Three.js primitives and procedural meshes).
-- **Textures** — all generated with the Canvas 2D API.
+- **3D models** — the 14 kinds of pieces are GLB model files made by the author (`public/models/*.glb`), loaded with `GLTFLoader`. All other models are made by the author in code (Three.js primitives and procedural meshes).
+- **Textures** — the wood grain and characters of the pieces are stored inside the GLB files. All others are generated with the Canvas 2D API.
 - **Sound and music** — all synthesised at runtime with the Web Audio API.
 - **Voice** — the browser's built-in SpeechSynthesis, if available. Subtitles are always shown.
 - **Fonts** — system Chinese fonts (KaiTi / Songti / Noto Serif SC).

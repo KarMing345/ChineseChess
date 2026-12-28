@@ -49,7 +49,7 @@ Development only: `?debugLevel=N` opens level N directly and does not change you
   - An anti-cheat escalation for stealing pieces, ending in a 「禁止偷棋」 sign.
   - A tea crisis, poke easter eggs, a referee, a level-5 entrance cut-scene with its own music.
   - A skippable 14-beat table flip, and 32 achievements.
-- **Assets:** everything — models, textures, sounds, music — is generated in code. There are no external asset files.
+- **Assets:** the 14 kinds of pieces are 3D model files made for this project (`public/models/*.glb`), loaded with `GLTFLoader`. Everything else — the other models, textures, sounds, music — is generated in code.
 
 ## Project structure
 
@@ -73,6 +73,8 @@ src/world/torso.js         Uncle's one-piece torso with the painted singlet
 src/world/character.js     Uncle Wang (fan rig, legs, moods) + the player's arm
 src/world/arm.js           whole-body IK arm, elbow solver, grip socket
 src/world/board.js         board, trays, shape-coded markers, Raycaster plane
+src/world/pieces.js        loads the GLB pieces, slam hops, selected-piece float
+public/models/             the 14 pieces as GLB 3D model files (red and black)
 src/ui/                    hud, i18n, settings, dialog, tutorial, icons, achievements, lines
 tests/                     Node test suites (npm test)
 docs/                      Phase 1 audit, phase reports 2–7, final report, screenshots

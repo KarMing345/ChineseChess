@@ -47,6 +47,8 @@ const flora = new Flora(scene, physics);
 const post = new PostFX(renderer, scene, camera);
 const board = new Board(scene, physics);
 const pieces = new PieceSet(scene);
+let modelsReady = false; // the loading screen stays until the GLB models of the pieces are in
+pieces.load().then(() => { modelsReady = true; }, (e) => { console.error(e); document.getElementById('loading').textContent = game.t('loadFailed'); });
 const uncle = new Uncle(scene);
 const playerArm = createPlayerArm(scene);
 const blackPlayerArm = createPlayerArm(scene, -1, playerArm.o);
@@ -169,6 +171,6 @@ function tick() {
   post.render();
   cpuMs += (performance.now() - tickStart - cpuMs) * 0.05;
   if ((frameN++ & 15) === 0) fpsEl.textContent = `${Math.round(1000 / post.frameMs)} FPS · ${Math.round(post.scale * 100)}% · ${cpuMs.toFixed(1)}ms`;
-  if (first) { first = false; document.getElementById('loading').classList.add('done'); }
+  if (first && modelsReady) { first = false; document.getElementById('loading').classList.add('done'); }
 }
 renderer.setAnimationLoop(tick);
